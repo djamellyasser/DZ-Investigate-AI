@@ -3,7 +3,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://dz-investigate-ai-56bj.vercel.app/api/:path*"
+      "destination": "https://dz-investigate-ai-56bj-i8h3o8ul6.vercel.app/api/:path*"
     },
     {
       "source": "/(.*)",
@@ -11,3 +11,4 @@
     }
   ]
 }
+
