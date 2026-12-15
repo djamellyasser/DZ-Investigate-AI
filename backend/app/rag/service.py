@@ -9,6 +9,7 @@ from app.rag.acquisition import validate_pdf
 from app.rag.config import ROOT, official_url
 from app.rag.embeddings import configuration_hash, encode
 from app.rag.indexer import digest
+from app.storage.objects import ObjectStorageError, read_bytes
 from app.rag.text_processing import SYNONYMS, article_number, normalize
 
 QUERY_EXPANSIONS = (
@@ -118,12 +119,14 @@ def verify(repo, chunk_id, day, *, expected=None, raw=None, research=None, inclu
     if not re.fullmatch(r"[a-z0-9-]+\.pdf", name):
         return "contradicted", None
     path = (raw or ROOT / "data/regulatory/raw") / name
-    if path.is_symlink() or not path.is_file():
+    try:
+        pdf_bytes = read_bytes(f"regulatory/raw/{name}", local_path=path)
+    except ObjectStorageError:
         return "not_verifiable", None
     try:
-        validate_pdf(path.read_bytes(), row["source_sha256"])
+        validate_pdf(pdf_bytes, row["source_sha256"])
         import pymupdf
-        with pymupdf.open(path) as pdf:
+        with pymupdf.open(stream=pdf_bytes, filetype="pdf") as pdf:
             texts = {number: pdf[number - 1].get_text() for number in
                      {number for number, _ in row["page_fragments"]}}
         if any(fragment.strip() not in texts[number] for number, fragment in row["page_fragments"]):

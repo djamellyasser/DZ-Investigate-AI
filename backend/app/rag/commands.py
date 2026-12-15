@@ -207,7 +207,7 @@ def main(command):
     reader, writer = toolkit_engines()
     try:
         with engine.connect() as conn:
-            if conn.execute(text("SELECT version_num FROM public.alembic_version")).scalar_one() not in {"0009_regulatory_rag", "0010_portal", "0011_regulatory_chat", "0012_case_execution_controls"}:
+            if conn.execute(text("SELECT version_num FROM public.alembic_version")).scalar_one() not in {"0009_regulatory_rag", "0010_portal", "0011_regulatory_chat", "0012_case_execution_controls", "0013_investigation_indexes", "0014_report_language"}:
                 raise ValueError("Apply Alembic revision 0009_regulatory_rag before running Phase 6")
         if command in ("run","ingest"):
             entries, errors = acquire_sources(command == "run")

@@ -19,7 +19,7 @@ def setup(reader, writer):
     registry = build_registry(reader, writer, load_policy())
     with connect(reader) as connection:
         rev = connection.execute(text("SELECT version_num FROM public.alembic_version")).scalar_one()
-        if rev not in {"0008_investigation_toolkit", "0009_regulatory_rag", "0010_portal", "0011_regulatory_chat", "0012_case_execution_controls"}:
+        if rev not in {"0008_investigation_toolkit", "0009_regulatory_rag", "0010_portal", "0011_regulatory_chat", "0012_case_execution_controls", "0013_investigation_indexes", "0014_report_language"}:
             raise ValueError("Phase 5 database migration is required")
         examples = [dict(row) for row in connection.execute(text("SELECT * FROM toolkit_read.demo_alerts()")).mappings()]
         before = connection.execute(text("SELECT toolkit_read.identity()")).scalar_one()

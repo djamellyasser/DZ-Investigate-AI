@@ -49,7 +49,11 @@ def authenticate(request, credentials):
             raise HTTPException(429, "Too many login attempts. Try again in one minute.")
         _attempts[key] = count + 1, since
     supplied = credentials.username.lower()
-    configured = os.environ.get(f"DZ_DEMO_{supplied.upper()}_PASSWORD", "") if supplied in ROLES else ""
+    password_setting = {
+        "analyst": request.app.state.settings.demo_analyst_password,
+        "admin": request.app.state.settings.demo_admin_password,
+    }.get(supplied)
+    configured = password_setting.get_secret_value() if password_setting else ""
     salt = b"DZ-Investigate demo credential comparison"
     def digest(value):
         return scrypt(value.encode(), salt=salt, n=16384, r=8, p=1)

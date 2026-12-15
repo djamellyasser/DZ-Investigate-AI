@@ -30,6 +30,10 @@ flowchart LR
 
 ## Docker development
 
+For separate Vercel frontend/backend projects, external PostgreSQL and checkpoint setup, persistent source-document storage, and production environment variables, see [DEPLOYMENT.md](DEPLOYMENT.md). Vercel uses the lean backend runtime requirements and defaults to lexical regulatory retrieval so it does not download the local BGE-M3 model during cold start.
+
+For a temporary WSL hackathon demo using local PostgreSQL, Caddy and a Cloudflare Quick Tunnel, see [DEMO.md](DEMO.md) and run `bash start_demo.sh` from the repository root.
+
 Install Git and Docker Engine with the Compose plugin on Linux, or Docker Desktop with Linux containers on Windows. Run from the repository root.
 
 ```bash
@@ -147,3 +151,22 @@ npm --prefix frontend run build
 ```
 
 The portal test copies the migrated synthetic database to a disposable PostgreSQL database and uses a mocked Groq provider. Run it using a database administrator on an isolated development cluster. See [implementation progress](PROGRESS.md) for the final validation results.
+
+### Investigation Copilot V2 workspace
+
+Apply the latest migration before starting the portal.
+
+```bash
+.venv/bin/alembic -c backend/alembic.ini upgrade head
+PYTHONPATH=backend .venv/bin/python -m uvicorn app.main:app --port 8000
+```
+
+In a second terminal, start the frontend for the same synthetic database environment.
+
+```bash
+VITE_API_BASE_URL=http://localhost:8000 npm --prefix frontend run dev
+```
+
+Use the **Investigation Plan** tab for rule-specific checks, progress, and stored plan updates. **Hypotheses** lists recorded assessments. **Evidence** includes verification history, and **Timeline** provides recorded snapshots and independently tracked replay. **Related Cases** shows accessible investigations with exact shared alert entities.
+
+The [implementation status](IMPLEMENTATION_STATUS.md) documents the migration, API, demonstration steps, test results, and remaining V2 scope.

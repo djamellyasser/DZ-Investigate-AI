@@ -1,0 +1,8 @@
+{
+  "llm_calls": 14,
+  "tool_calls": 45,
+  "completion_tokens": 450,
+  "research_rounds": 2,
+  "timeout_seconds": 120,
+  "request_seconds": 18
+}

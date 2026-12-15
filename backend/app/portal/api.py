@@ -1,5 +1,5 @@
 """Authenticated API for the portal."""
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 import json
 import os
 from time import monotonic, sleep
@@ -9,9 +9,11 @@ from uuid import UUID, uuid4
 from fastapi import APIRouter, BackgroundTasks, Depends, Header, HTTPException, Query, Request, Response
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import StreamingResponse
-from pydantic import BaseModel, Field
+from pydantic import AwareDatetime, BaseModel, Field
 from sqlalchemy import text
 
+from app.agents import trace
+from app.agents.planning import OBJECTIVES, checklist, profile
 from app.agents.runtime import load_budget
 from app.core.config import ROOT
 from app.orchestration.workflow import HumanReview
@@ -42,6 +44,10 @@ class ReportEdit(BaseModel):
     restore_original: bool = False
 
 
+class ReportLanguage(BaseModel):
+    language: Literal["en", "fr"] = "en"
+
+
 class ReviewInput(HumanReview):
     version: int = Field(ge=1)
 
@@ -56,7 +62,9 @@ def login(request: Request, response: Response, credentials: Credentials):
     user = authenticate(request, credentials)
     with database(request) as conn:
         token = create_session(conn, user)
-    response.set_cookie(COOKIE, token, httponly=True, secure=os.getenv("DZ_COOKIE_SECURE") == "1",
+    secure_cookie = (os.getenv("DZ_COOKIE_SECURE") == "1" or
+                     request.app.state.settings.app_env.lower() == "production" or os.getenv("VERCEL") == "1")
+    response.set_cookie(COOKIE, token, httponly=True, secure=secure_cookie,
                         samesite="lax", max_age=28800, path="/api")
     return user
 
@@ -107,6 +115,7 @@ def launch(request: Request, user: User, body: Launch, background: BackgroundTas
     return {"id": row["id"], "status": row["status"]}
 
 
+@router.post("/investigations/{identifier}/run", status_code=202)
 @router.post("/investigations/{identifier}/recover", status_code=202)
 def recover(request: Request, identifier: UUID, user: User, background: BackgroundTasks):
     origin(request)
@@ -151,10 +160,161 @@ def get_case(request: Request, identifier: UUID, user: User):
     return row | {"evidence": evidence, "report": latest, "events": list(reversed(events))}
 
 
+@router.get("/investigations/{identifier}/plan")
+@router.get("/investigations/{identifier}/completeness")
+@router.get("/investigations/{identifier}/checks")
+@router.get("/investigations/{identifier}/missing-information")
+def investigation_plan(request: Request, identifier: UUID, user: User):
+    with database(request) as conn:
+        row = accessible(conn, identifier, user)
+        rule = one(conn, "SELECT alert_type FROM banking.alerts WHERE alert_id=:alert",
+                   alert=row["alert_id"])["alert_type"]
+        plans = query(conn, """SELECT seq,kind,payload,created_at FROM portal.events WHERE case_id=:id
+                       AND kind IN ('plan.created','plan.updated','plan.stopped') ORDER BY seq""", id=identifier)
+        observations = query(conn, """
+            SELECT DISTINCT ON (payload->>'tool', kind, payload->>'verification_status')
+                seq,kind,payload,created_at FROM portal.events WHERE case_id=:id
+                AND kind IN ('tool.started','tool.finished')
+                AND payload->>'tool' = ANY(:tools)
+            ORDER BY payload->>'tool', kind, payload->>'verification_status', seq DESC
+        """, id=identifier, tools=list(OBJECTIVES))
+    changes = [item for item in plans if item["kind"] != "plan.stopped"]
+    stop = next((item["payload"]["reason"] for item in reversed(plans) if item["kind"] == "plan.stopped"), None)
+    active = row["status"] in ("queued", "running")
+    return checklist(rule, sorted(observations, key=lambda item: item["seq"]), active=active) | {
+        "investigation_id": identifier, "alert_id": row["alert_id"], "cutoff_timestamp": row["cutoff"],
+        "investigation_status": row["status"], "plan_history": changes,
+        "branches": changes[-1]["payload"]["branches"] if changes else list(profile(rule)[1]),
+        "stop_reason": row["status"] if row["status"] in ("paused", "failed") else stop,
+        "missing_information": row["summary"].get("draft", {}).get("missing_information", []),
+        "human_review_completed": row["status"] == "reviewed",
+        "iteration_count": max((item["payload"].get("round", 0) for item in changes), default=0),
+    }
+
+
+@router.post("/investigations/{identifier}/checks/{check_id}/execute")
+def execute_check(request: Request, identifier: UUID, check_id: str, user: User):
+    origin(request)
+    sections = {"get_alert": "alert", "get_customer_profile": "customer", "get_kyc_documents": "documents",
+                "get_customer_complaints": "complaints", "get_transactions": "transactions",
+                "calculate_statistics": "statistics"}
+    if check_id not in sections:
+        raise HTTPException(422, "This check runs through the investigation workflow.")
+    with database(request) as conn:
+        row = accessible(conn, identifier, user, lock=True)
+        if row["status"] in ("queued", "running", "reviewed"):
+            raise HTTPException(409, "Manual checks require a paused or unreviewed investigation.")
+        result = section_result(request, row, sections[check_id])
+        event(conn, identifier, "tool.finished", {"tool": check_id, "actor": user.username,
+              "status": result["status"], "result": trace.tool_result(result),
+              "error": (result.get("error") or {}).get("code")})
+    return result
+
+
+@router.get("/investigations/{identifier}/related-cases")
+def related_cases(request: Request, identifier: UUID, user: User):
+    with database(request) as conn:
+        accessible(conn, identifier, user)
+        return query(conn, """
+            SELECT candidate.id, candidate.alert_id, candidate.cutoff, candidate.status,
+                   candidate.created_at,
+                   array_remove(ARRAY[
+                     CASE WHEN a.customer_id = b.customer_id THEN 'customer' END,
+                     CASE WHEN a.account_id = b.account_id THEN 'account' END,
+                     CASE WHEN a.triggering_transaction_id = b.triggering_transaction_id THEN 'transaction' END
+                   ], NULL) AS shared,
+                   CASE WHEN a.customer_id = b.customer_id THEN b.customer_id END AS customer_id,
+                   CASE WHEN a.account_id = b.account_id THEN b.account_id END AS account_id,
+                   CASE WHEN a.triggering_transaction_id = b.triggering_transaction_id
+                        THEN b.triggering_transaction_id END AS transaction_id
+            FROM portal.cases current_case
+            JOIN banking.alerts a ON a.alert_id = current_case.alert_id
+            JOIN banking.alerts b ON (a.customer_id = b.customer_id OR a.account_id = b.account_id
+                                     OR a.triggering_transaction_id = b.triggering_transaction_id)
+            JOIN portal.cases candidate ON candidate.alert_id = b.alert_id
+            WHERE current_case.id=:id AND candidate.id<>:id
+              AND (candidate.analyst=:analyst OR :admin)
+              AND b.monitoring_timestamp <= current_case.cutoff
+              AND candidate.cutoff <= current_case.cutoff
+            ORDER BY cardinality(array_remove(ARRAY[
+                       CASE WHEN a.customer_id = b.customer_id THEN 'customer' END,
+                       CASE WHEN a.account_id = b.account_id THEN 'account' END,
+                       CASE WHEN a.triggering_transaction_id = b.triggering_transaction_id THEN 'transaction' END
+                     ], NULL)) DESC, candidate.created_at DESC, candidate.id
+            LIMIT 50
+        """, id=identifier, analyst=user.username, admin=user.role == "admin")
+
+
+@router.get("/investigations/{identifier}/hypotheses")
+def hypothesis_assessments(request: Request, identifier: UUID, user: User):
+    with database(request) as conn:
+        accessible(conn, identifier, user)
+        return query(conn, """
+            SELECT seq, created_at, payload->'output'->'assessment'->'checks' AS checks
+            FROM portal.events WHERE case_id=:id AND kind='agent.finished'
+            AND payload->>'agent'='verify' AND payload->'output'->'assessment'->'checks' IS NOT NULL
+            ORDER BY seq DESC LIMIT 25
+        """, id=identifier)
+
+
+class ReplayInput(BaseModel):
+    cutoff: AwareDatetime
+
+
+@router.post("/investigations/{identifier}/replay", status_code=202)
+def replay_case(request: Request, identifier: UUID, user: User, body: ReplayInput, background: BackgroundTasks):
+    origin(request)
+    source = visible(request, identifier, user)
+    if body.cutoff > datetime.now(timezone.utc):
+        raise HTTPException(422, "The cutoff must be in the past.")
+    context_at_cutoff = establish(request, source["alert_id"], source["analyst"], cutoff=body.cutoff)
+    if body.cutoff < context_at_cutoff.investigation_timestamp:
+        raise HTTPException(422, "The alert was unavailable at this cutoff.")
+    with database(request) as conn:
+        result = one(conn, """
+            INSERT INTO portal.cases(id,alert_id,analyst,cutoff,status)
+            VALUES (:id,:alert,:analyst,:cutoff,'queued') RETURNING *
+        """, id=uuid4(), alert=source["alert_id"], analyst=source["analyst"], cutoff=body.cutoff)
+        event(conn, result["id"], "workflow.replay_queued", {"actor": user.username, "source_case": identifier,
+                                                          "cutoff_timestamp": body.cutoff})
+        event(conn, identifier, "workflow.replayed", {"actor": user.username, "replay_case": result["id"],
+                                                       "cutoff_timestamp": body.cutoff})
+    background.add_task(run_case, request, result)
+    return {"id": result["id"], "status": result["status"]}
+
+
+@router.get("/investigations/{identifier}/snapshot")
+def recorded_snapshot(request: Request, identifier: UUID, user: User, cutoff: AwareDatetime):
+    if cutoff > datetime.now(timezone.utc):
+        raise HTTPException(422, "The cutoff must be in the past.")
+    with database(request) as conn:
+        row = accessible(conn, identifier, user)
+        items = query(conn, """SELECT seq,kind,payload,created_at FROM portal.events WHERE case_id=:id
+                      AND created_at<=:cutoff ORDER BY seq DESC LIMIT 100""", id=identifier, cutoff=cutoff)
+        versions = query(conn, """SELECT version,author,title,created_at FROM portal.report_revisions
+                         WHERE case_id=:id AND created_at<=:cutoff ORDER BY version DESC LIMIT 50""",
+                         id=identifier, cutoff=cutoff)
+        evidence = query(conn, """SELECT fact,created_at FROM portal.evidence
+                         WHERE case_id=:id AND created_at<=:cutoff ORDER BY fact_id""", id=identifier, cutoff=cutoff)
+    return {"cutoff": cutoff, "investigation_cutoff": row["cutoff"], "events": list(reversed(items)),
+            "report_versions": versions, "evidence": evidence}
+
+
 @router.get("/investigations/{identifier}/events")
-def stream(request: Request, identifier: UUID, user: User, last: Annotated[str | None, Header(alias="Last-Event-ID")] = None):
+def stream(request: Request, identifier: UUID, user: User,
+           last: Annotated[str | None, Header(alias="Last-Event-ID")] = None,
+           poll: bool = False, after: Annotated[int, Query(ge=0)] = 0,
+           limit: Annotated[int, Query(ge=1, le=500)] = 100):
     visible(request, identifier, user)
     position = int(last) if last and last.isascii() and last.isdigit() and len(last) < 19 else 0
+
+    if poll:
+        with database(request) as conn:
+            row = accessible(conn, identifier, user)
+            items = query(conn, """SELECT seq,kind,payload,created_at FROM portal.events
+                          WHERE case_id=:id AND seq>:after ORDER BY seq LIMIT :limit""",
+                          id=identifier, after=after, limit=limit)
+        return {"events": items, "status": row["status"]}
 
     def events():
         cursor = position
@@ -181,7 +341,10 @@ def stream(request: Request, identifier: UUID, user: User, last: Annotated[str |
 @router.get("/investigations/{identifier}/intel/{section}")
 def intelligence(request: Request, identifier: UUID, user: User,
                  section: Literal["alert", "customer", "documents", "complaints", "transactions", "statistics", "profiles"]):
-    row = visible(request, identifier, user)
+    return section_result(request, visible(request, identifier, user), section)
+
+
+def section_result(request, row, section):
     ctx = context(request, row)
     alert = execute(request, ctx, "get_alert", {"alert_id": row["alert_id"]})
     if section == "alert" or not alert["data"]:
@@ -248,9 +411,29 @@ def reverify(request: Request, identifier: UUID, fact_id: str, user: User):
         raise HTTPException(404, "Evidence unavailable.")
     result = execute(request, context(request, row), "verify_evidence", record["fact"]["verification_arguments"])
     with database(request) as conn:
-        event(conn, identifier, "evidence.rechecked", {"actor": user.username, "fact_id": fact_id,
-              "status": (result.get("data") or {}).get("verification_status", result["status"])})
+        stored = one(conn, """INSERT INTO portal.evidence_verifications(case_id,fact_id,actor,cutoff,result)
+                     VALUES (:id,:fact,:actor,:cutoff,:result) RETURNING id""",
+                     id=identifier, fact=fact_id, actor=user.username, cutoff=row["cutoff"], result=payload(result))
+        event(conn, identifier, "evidence.rechecked", {
+            "actor": user.username, "fact_id": fact_id, "cutoff_timestamp": row["cutoff"],
+            "status": (result.get("data") or {}).get("verification_status", result["status"]),
+            "verification_id": stored["id"],
+        })
     return result
+
+
+@router.get("/investigations/{identifier}/evidence/{fact_id}/verification-history")
+def verification_history(request: Request, identifier: UUID, fact_id: str, user: User):
+    with database(request) as conn:
+        accessible(conn, identifier, user)
+        if not one(conn, "SELECT 1 FROM portal.evidence WHERE case_id=:id AND fact_id=:fact",
+                   id=identifier, fact=fact_id):
+            raise HTTPException(404, "Evidence unavailable.")
+        return query(conn, """SELECT id seq,checked_at created_at,
+                     jsonb_build_object('result',result,'actor',actor,'cutoff_timestamp',cutoff) payload
+                     FROM portal.evidence_verifications WHERE case_id=:id AND fact_id=:fact ORDER BY id DESC LIMIT 50""",
+                     id=identifier, fact=fact_id)
+
 
 
 @router.post("/investigations/{identifier}/assistant")
@@ -304,6 +487,46 @@ def report_versions(request: Request, identifier: UUID, user: User):
         return {"case": row, "items": revisions(conn, identifier)}
 
 
+@router.post("/reports/{identifier}/language")
+def regenerate_report_language(request: Request, identifier: UUID, body: ReportLanguage, user: User):
+    origin(request)
+    from app.agents.report_localization import localize
+    from app.agents.runtime import Execution
+
+    with database(request) as conn:
+        row = accessible(conn, identifier, user)
+        latest = next(iter(revisions(conn, identifier)), None)
+    if row["status"] not in ("awaiting_review", "changes_requested") or not latest:
+        raise HTTPException(409, "Only an unreviewed report draft can be regenerated.")
+    if latest.get("language", "en") == body.language:
+        return {"version": latest["version"], "language": body.language}
+    draft = row["summary"].get("draft") or {}
+    analysis = latest.get("analysis") or draft.get("analysis") or {}
+    metadata = analysis.get("original_report_metadata") or {
+        "title": latest["title"], "observations": latest["observations"],
+        "sections": latest.get("sections") or {},
+    }
+    localized = localize(Execution(request.app.state.registry, context(request, row),
+                                   request.app.state.llm, load_budget()), analysis, body.language, metadata)
+    if localized.get("translation_error"):
+        raise HTTPException(503, "Report translation failed. The current report version was preserved.")
+    with database(request) as conn:
+        current = accessible(conn, identifier, user, lock=True)
+        latest_now = next(iter(revisions(conn, identifier)), None)
+        if current["status"] not in ("awaiting_review", "changes_requested") or not latest_now or latest_now["version"] != latest["version"]:
+            raise HTTPException(409, "The report changed during translation. Refresh and retry.")
+        result = one(conn, """INSERT INTO portal.report_revisions(case_id,version,author,title,observations,sections,language,analysis)
+                     VALUES (:id,:version,:actor,:title,:notes,:sections,:language,:analysis) RETURNING *""",
+                     id=identifier, version=latest["version"]+1, actor=user.username,
+                     title=localized.get("report_metadata", {}).get("title", latest["title"]),
+                     notes=localized.get("report_metadata", {}).get("observations", latest["observations"]),
+                     sections=payload(localized.get("report_metadata", {}).get("sections", latest["sections"])),
+                     language=body.language, analysis=payload(localized))
+        event(conn, identifier, "report.language_generated", {"actor": user.username,
+              "language": body.language, "version": result["version"]})
+    return result | {"language": body.language}
+
+
 @router.post("/reports/{identifier}")
 def save_report(request: Request, identifier: UUID, body: ReportEdit, user: User):
     origin(request)
@@ -312,13 +535,14 @@ def save_report(request: Request, identifier: UUID, body: ReportEdit, user: User
         latest = next(iter(revisions(conn, identifier)), None)
         if row["status"] not in ("awaiting_review", "changes_requested") or not latest or latest["version"] != body.version:
             raise HTTPException(409, "This report revision cannot be edited. Refresh and try again.")
-        original = one(conn, "SELECT title,observations,sections FROM portal.report_revisions WHERE case_id=:id AND version=1",
+        original = one(conn, "SELECT title,observations,sections,language,analysis FROM portal.report_revisions WHERE case_id=:id AND version=1",
                        id=identifier) if body.restore_original else None
-        content = original or body.model_dump()
-        result = one(conn, """INSERT INTO portal.report_revisions(case_id,version,author,title,observations,sections)
-                     VALUES (:id,:v,:actor,:title,:notes,:sections) RETURNING *""", id=identifier, v=body.version+1,
+        content = original or body.model_dump() | {"language": latest["language"], "analysis": latest["analysis"]}
+        result = one(conn, """INSERT INTO portal.report_revisions(case_id,version,author,title,observations,sections,language,analysis)
+                     VALUES (:id,:v,:actor,:title,:notes,:sections,:language,:analysis) RETURNING *""", id=identifier, v=body.version+1,
                      actor=user.username, title=content["title"], notes=content["observations"],
-                     sections=payload(content["sections"]))
+                     sections=payload(content["sections"]), language=content["language"],
+                     analysis=payload(content["analysis"]) if content["analysis"] is not None else None)
         event(conn, identifier, "report.restored" if original else "report.revised",
               {"version": result["version"], "actor": user.username})
     return result
@@ -345,10 +569,11 @@ def review_case(request: Request, identifier: UUID, body: ReviewInput, user: Use
                 raise HTTPException(409, "The workflow could not confirm this review.")
         status = body.disposition
         version = body.version+1
-        conn.execute(text("""INSERT INTO portal.report_revisions(case_id,version,author,title,observations,sections,review)
-                          VALUES (:id,:version,:actor,:title,:observations,:sections,:review)"""),
+        conn.execute(text("""INSERT INTO portal.report_revisions(case_id,version,author,title,observations,sections,review,language,analysis)
+                          VALUES (:id,:version,:actor,:title,:observations,:sections,:review,:language,:analysis)"""),
                      {"id": identifier, "version": version, "actor": user.username, "title": latest["title"],
-                      "observations": latest["observations"], "sections": payload(latest["sections"]), "review": payload(recorded)})
+                      "observations": latest["observations"], "sections": payload(latest["sections"]), "review": payload(recorded),
+                      "language": latest["language"], "analysis": payload(latest["analysis"]) if latest["analysis"] is not None else None})
         conn.execute(text("UPDATE portal.cases SET status=:status,updated_at=now() WHERE id=:id"), {"id": identifier, "status": status})
         event(conn, identifier, "human." + status, {"version": version, "actor": user.username, "notes": body.notes})
     return {"status": status, "version": version}

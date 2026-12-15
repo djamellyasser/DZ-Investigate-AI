@@ -1,5 +1,6 @@
 from collections import Counter
 import json
+import os
 from threading import Event, Lock
 from time import monotonic, time
 
@@ -23,7 +24,10 @@ class Budget(BaseModel):
 
 
 def load_budget():
-    return Budget.model_validate_json((ROOT / "configs/investigation_agents.json").read_text())
+    budget = Budget.model_validate_json((ROOT / "configs/investigation_agents.json").read_text())
+    if os.getenv("VERCEL") == "1":
+        return budget.model_copy(update={"timeout_seconds": min(budget.timeout_seconds, 45)})
+    return budget
 
 
 class Execution:

@@ -1,11 +1,14 @@
 """Agent roles with fixed tool routing and independently replayable claims."""
 
+
 from app.agents.contracts import Assessment, Draft, Fact, Finding, HypothesisCheck, Plan, Selection
 from app.agents.report_analysis import anchor_arguments, compose, customer_context, fallback_review, transaction_context, trigger_context
+from app.agents.report_localization import localize
 from app.services.llm.base import LLMError
 from app.tools.schemas import Source
 
-BRANCHES = ["customer", "transaction", "compliance"]
+from app.agents.planning import profile
+BRANCHES = list(profile(None)[1])
 RULE_FIELDS = {"R01": "amount_centimes", "R09": "complaint_count", "R10": "receipts_centimes"}
 QUERIES = {
     "R01": "vigilance clientèle opérations inhabituelles origine des fonds",
@@ -50,10 +53,10 @@ def supervisor(run):
     limitations = []
     raw = read(run, "get_alert", {"alert_id": run.context.alert_id}, limitations).get("data") or {}
     alert = raw.get("alert", {})
-    fallback = Plan(branches=BRANCHES)
     if not alert:
-        return alert, fallback, Finding(limitations=limitations)
+        return alert, Plan(branches=list(profile(None)[1])), Finding(limitations=limitations)
     rule = alert["alert_type"]
+    fallback = Plan(branches=list(profile(rule)[1]))
     observed = []
     for hit in raw.get("rule_hits", []):
         if hit["rule_id"] != rule or rule not in RULE_FIELDS:
@@ -67,6 +70,7 @@ def supervisor(run):
                                  ref={"source_type": "monitoring_rule_hit", "record_id": hit["rule_hit_id"]}))
     plan = ask(run, "Supervisor Agent", Plan, {"rule": rule, "priority": alert["priority"]},
                "Plan relevant specialist work and identify information gaps.", fallback, limitations)
+    plan = plan.model_copy(update={"branches": list(dict.fromkeys([*fallback.branches, *plan.branches]))})
     trigger = trigger_context(raw)
     if alert.get("triggering_transaction_id"):
         result = read(run, "verify_evidence", anchor_arguments(alert), limitations).get("data") or {}
@@ -243,7 +247,7 @@ def compact(facts):
     return [{"id": item.id, "description": item.description} for item in facts[:20]]
 
 
-def report(run, verified, assessment, alert=None):
+def report(run, verified, assessment, alert=None, language="en"):
     notes = list(verified.limitations)
     ordered = {item.id: item for item in verified.facts}
     selection = ask(run, "Report Writer Agent", Selection, {
@@ -252,13 +256,17 @@ def report(run, verified, assessment, alert=None):
         "alert_rule": verified.context.get("trigger", {}).get("rule"),
         "customer_activity": verified.context.get("customer", {}).get("occupation"),
         "comparison_available": verified.context.get("transactions", {}).get("comparison_sufficient"),
-    }, "Prioritize verified evidence needed to explain the trigger, customer activity, financial comparison, and alternative explanations.",
+    }, "Prioritize verified evidence needed to explain the trigger, customer activity, financial comparison, and alternative explanations. "
+       "The report is in professional English by default; preserve AML/CFT and banking terminology. Select evidence IDs only; do not state conclusions or legal applicability.",
         Selection(), notes)
     if set(selection.facts) - ordered.keys():
         notes.append("Report ordering included unknown evidence identifiers.")
     ids = list(dict.fromkeys([*(key for key in selection.facts if key in ordered), *ordered]))
     analysis = compose(alert or {}, verified.context, [item.model_dump() for item in assessment.checks],
                        verified.context.get("citations", {}), verified.facts)
+    analysis = localize(run, analysis, language)
+    if analysis.get("translation_error"):
+        notes.append(f"Report translation failed ({analysis['translation_error']}).")
     return Draft(alert_id=run.context.alert_id, analysis=analysis, facts=[ordered[key] for key in ids],
                  alternatives_to_test=list(dict.fromkeys(assessment.alternatives)), uncertainties=notes,
                  missing_information=list(dict.fromkeys([*verified.missing, *selection.missing])))

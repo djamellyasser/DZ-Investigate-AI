@@ -51,7 +51,8 @@ class GroqService:
             options["response_format"] = {"type": "json_object"}
         client = self._client
         if probe or structured:
-            client = client.with_options(max_retries=0, timeout=timeout or self._settings.llm_timeout)
+            # One SDK retry uses bounded exponential backoff for provider 429s.
+            client = client.with_options(max_retries=1, timeout=timeout or self._settings.llm_timeout)
         try:
             result = client.chat.completions.create(
                 model=self._settings.llm_model,
@@ -118,14 +119,15 @@ class GroqService:
                 headers = getattr(getattr(exc, "response", None), "headers", {})
                 try:
                     retry_after = headers.get("retry-after")
+                    delay = 0.5 * (2 ** attempt)
                     if retry_after is None:
-                        delay = 0.5
+                        pass
                     else:
                         try:
-                            delay = float(retry_after)
+                            provider_delay = float(retry_after)
                         except ValueError:
-                            delay = (parsedate_to_datetime(retry_after) - datetime.now(timezone.utc)).total_seconds()
-                        delay = max(0.0, delay)
+                            provider_delay = (parsedate_to_datetime(retry_after) - datetime.now(timezone.utc)).total_seconds()
+                        delay = max(delay, max(0.0, provider_delay))
                 except (TypeError, ValueError):
                     delay = 0.5
                 if delay > 3:

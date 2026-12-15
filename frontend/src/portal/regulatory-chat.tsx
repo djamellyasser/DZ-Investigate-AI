@@ -21,35 +21,6 @@ const starters = [
   'ماذا تقول النصوص عن تدابير اليقظة تجاه العملاء؟',
 ]
 
-async function readEvents(response: Response, handle: (kind: string, data: string) => void) {
-  if (!response.ok) {
-    if (response.status === 401) window.dispatchEvent(new Event('dz:session-expired'))
-    const error = await response.json().catch(() => ({}))
-    throw Error(typeof error.detail === 'string' ? error.detail : 'Could not start the response.')
-  }
-  if (!response.body) throw Error('Streaming is unavailable in this browser.')
-  const reader = response.body.pipeThrough(new TextDecoderStream()).getReader()
-  let buffer = ''
-  try {
-    while (true) {
-      const row = await reader.read()
-      if (row.done) break
-      buffer += row.value
-      let edge: number
-      while ((edge = buffer.indexOf('\n\n')) >= 0) {
-        const frame = buffer.slice(0, edge).split('\n')
-        buffer = buffer.slice(edge + 2)
-        const event = frame.find(line => line.startsWith('event: '))?.slice(7) ?? 'message'
-        const data = frame.find(line => line.startsWith('data: '))?.slice(6)
-        if (data) handle(event, data)
-      }
-    }
-  } finally {
-    await reader.cancel().catch(() => {})
-    reader.releaseLock()
-  }
-}
-
 function Sources({sources, cited, turn}: {sources: Source[]; cited: string[]; turn: string}) {
   return sources.length ? <div className="legal-sources">
     {sources.map((source, index) => <details key={source.chunk_id} id={`source-${turn}-${index+1}`}>
@@ -142,21 +113,21 @@ export function RegulatoryChat() {
       setActive({chat,turn:{id:old?.id || 'pending',question:old?.question || question,status:'generating',answer:[],sources:[],limitations:[]}})
       if (!regenerate) setInput('')
       const endpoint = `/regulatory-chats/${chat}/answer`
-      const response = await fetch(url(endpoint),{method:'POST',credentials:'include',signal:abort.signal,
-        headers:{'Content-Type':'application/json'},body:JSON.stringify(regenerate?{regenerate:true}:{question})})
-      await readEvents(response,(kind, raw)=>{
-        const data=JSON.parse(raw)
-        setActive(previous=>{
-          if (!previous) return previous
-          const turn={...previous.turn}
-          if(kind==='turn') Object.assign(turn,data)
-          if(kind==='sources') Object.assign(turn,data)
-          if(kind==='block') turn.answer=[...turn.answer,data as Block]
-          if(kind==='done') Object.assign(turn,data,{status:'completed'})
-          if(kind==='failure') Object.assign(turn,{status:'failed',error:data.message})
-          return {...previous,turn}
-        })
-      })
+      const answerBody=JSON.stringify(regenerate?{regenerate:true}:{question})
+      {
+        const response=await fetch(url(endpoint)+'?poll=true',{method:'POST',credentials:'include',signal:abort.signal,
+          headers:{'Content-Type':'application/json'},body:answerBody})
+        if (!response.ok) throw Error(`Could not start the response (HTTP ${response.status}).`)
+        const {turn_id: turnId}=await response.json() as {turn_id:string}
+        setActive(previous=>previous?{...previous,turn:{...previous.turn,id:turnId}}:previous)
+        while (!abort.signal.aborted) {
+          await new Promise(resolve=>setTimeout(resolve,1200))
+          const detail=await api<Conversation>(`/regulatory-chats/${chat}`,undefined,abort.signal)
+          const turn=detail.turns.find(item=>item.id===turnId)
+          if (turn) setActive({chat,turn})
+          if (turn && turn.status!=='generating') break
+        }
+      }
     } catch (err) {
       if (!abort.signal.aborted) {
         setError((err as Error).message)

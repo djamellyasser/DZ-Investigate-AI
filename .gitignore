@@ -51,3 +51,4 @@ htmlcov/
 /evaluation/enriched_cases/*.parquet
 
 /backend/.regulatory-cache/
+/.demo/

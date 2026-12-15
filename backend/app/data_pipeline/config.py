@@ -3,9 +3,8 @@ from pathlib import Path
 from typing import Annotated, Literal
 
 import yaml
+from app.core.config import ROOT
 from pydantic import BaseModel, ConfigDict, Field, model_validator
-
-ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_CONFIG = ROOT / "configs" / "dataset_config.yaml"
 Positive = Annotated[int, Field(gt=0, le=100_000_000)]
 ScenarioKind = Literal["normal", "legitimate_unusual", "potentially_suspicious",

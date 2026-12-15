@@ -56,7 +56,7 @@ def run(args, *, migrate=False, importing=False):
                 command.upgrade(alembic_configuration(connection), "head")
         with engine.connect() as connection:
             current = revision(connection)
-            if current not in {HEAD, "0006_monitoring", "0007_monitoring_indexes", "0008_investigation_toolkit", "0009_regulatory_rag", "0010_portal", "0011_regulatory_chat", "0012_case_execution_controls"}:
+            if current not in {HEAD, "0006_monitoring", "0007_monitoring_indexes", "0008_investigation_toolkit", "0009_regulatory_rag", "0010_portal", "0011_regulatory_chat", "0012_case_execution_controls", "0013_investigation_indexes", "0014_report_language"}:
                 raise ValueError(f"Expected migration {HEAD}, found {current}")
             versions = connection.execute(text(
                 "SELECT current_setting('server_version') AS postgresql, "

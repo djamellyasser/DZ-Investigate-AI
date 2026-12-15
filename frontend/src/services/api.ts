@@ -1,6 +1,5 @@
 import type { Health, ProjectInfo, ServiceState } from "@/types/status"
-
-const baseUrl = (import.meta.env.VITE_API_BASE_URL || "http://localhost:8000").replace(/\/$/, "")
+import { API_ROOT } from '@/config/api'
 
 export class ServiceError extends Error {
   readonly status: ServiceState
@@ -12,8 +11,9 @@ export class ServiceError extends Error {
 }
 
 async function request<T>(path: string, method = "GET"): Promise<T> {
-  const response = await fetch(`${baseUrl}/api${path}`, {
+  const response = await fetch(`${API_ROOT}${path}`, {
     method,
+    credentials: "include",
     cache: "no-store",
     signal: AbortSignal.timeout(method === "POST" ? 120_000 : 10_000),
   })

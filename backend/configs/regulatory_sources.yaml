@@ -1,0 +1,396 @@
+- source_id: dz-24-03-fr
+  document_id: dz-24-03
+  document_title: Règlement 24-03 relatif à la prévention et à la lutte contre le
+    blanchiment, le financement du terrorisme et le financement de la prolifération
+  document_number: 24-03
+  issuing_authority: Banque d’Algérie
+  document_type: banking_regulation
+  authority_category: binding
+  language: fr
+  source_url: https://www.joradp.dz/FTP/jo-francais/2024/F2024058.pdf
+  signature_date: '2024-07-24'
+  publication_date: '2024-08-22'
+  effective_date: '2024-08-24'
+  expiration_date: null
+  legal_status: verified
+  amendment_relationships: []
+  verification_status: verified
+  local_file_path: dz-24-03-fr.pdf
+  sha256: 7205cd09f5d94d9faf8cc756cdca8623b4f26992137d148f19f406491cfaee5e
+  page_start: 20
+  page_end: 28
+  metadata_basis: Journal officiel and Civil Code article 4. Applicability date is
+    the conservative Alger publication rule (one full intervening day). Local circulation
+    elsewhere is unverified.
+- source_id: dz-24-03-ar
+  document_id: dz-24-03
+  document_title: Règlement 24-03 relatif à la prévention et à la lutte contre le
+    blanchiment, le financement du terrorisme et le financement de la prolifération
+  document_number: 24-03
+  issuing_authority: Banque d’Algérie
+  document_type: banking_regulation
+  authority_category: binding
+  language: ar
+  source_url: https://www.joradp.dz/FTP/jo-arabe/2024/A2024058.pdf
+  signature_date: '2024-07-24'
+  publication_date: '2024-08-22'
+  effective_date: '2024-08-24'
+  expiration_date: null
+  legal_status: verified
+  amendment_relationships: []
+  verification_status: verified
+  local_file_path: dz-24-03-ar.pdf
+  sha256: e17874cb1491d9884d128d402f34fcf3200b0239667a798b1ee6f5c37b002eb4
+  page_start: 22
+  page_end: 32
+  metadata_basis: Journal officiel and Civil Code article 4. Applicability date is
+    the conservative Alger publication rule (one full intervening day). Local circulation
+    elsewhere is unverified.
+- source_id: dz-25-14-fr
+  document_id: dz-25-14
+  document_title: Règlement 25-14 modifiant et complétant le règlement 24-03
+  document_number: 25-14
+  issuing_authority: Banque d’Algérie
+  document_type: banking_regulation
+  authority_category: binding
+  language: fr
+  source_url: https://www.joradp.dz/FTP/jo-francais/2025/F2025068.pdf
+  signature_date: '2025-09-24'
+  publication_date: '2025-10-14'
+  effective_date: '2025-10-16'
+  expiration_date: null
+  legal_status: verified
+  amendment_relationships:
+  - affected_document_id: dz-24-03
+    relationship_type: amends
+    verification_status: verified
+    source_reference: Official heading and operative articles. Individual target articles
+      require mapping.
+  - affected_document_id: dz-24-03
+    affected_article: '1'
+    relationship_type: amends
+    effective_date: '2025-10-16'
+    verification_status: verified
+    source_reference: Journal officiel no. 68, PDF pages 23–24, operative replacement
+      language.
+  - affected_document_id: dz-24-03
+    affected_article: '2'
+    relationship_type: amends
+    effective_date: '2025-10-16'
+    verification_status: verified
+    source_reference: Journal officiel no. 68, PDF pages 23–24, operative replacement
+      language.
+  - affected_document_id: dz-24-03
+    affected_article: '22'
+    relationship_type: amends
+    effective_date: '2025-10-16'
+    verification_status: verified
+    source_reference: Journal officiel no. 68, PDF pages 23–24, operative replacement
+      language.
+  - affected_document_id: dz-24-03
+    affected_article: '23'
+    relationship_type: amends
+    effective_date: '2025-10-16'
+    verification_status: verified
+    source_reference: Journal officiel no. 68, PDF pages 23–24, operative replacement
+      language.
+  - affected_document_id: dz-24-03
+    affected_article: '48'
+    relationship_type: amends
+    effective_date: '2025-10-16'
+    verification_status: verified
+    source_reference: Journal officiel no. 68, PDF pages 23–24, operative replacement
+      language.
+  verification_status: verified
+  local_file_path: dz-25-14-fr.pdf
+  sha256: b1efe510e6221089b90d9563ec7f4c7ff0e93744896e4b65998d6e255667999d
+  page_start: 23
+  page_end: 24
+  metadata_basis: Journal officiel and Civil Code article 4. Applicability date is
+    the conservative Alger publication rule (one full intervening day). Local circulation
+    elsewhere is unverified.
+- source_id: dz-instr-03-2024-fr
+  document_id: dz-instr-03-2024
+  document_title: Instruction 03-2024 relative au devoir de vigilance
+  document_number: 03-2024
+  issuing_authority: Banque d’Algérie
+  document_type: official_instruction
+  authority_category: binding
+  language: fr
+  source_url: https://www.bank-of-algeria.dz/stoodroa/2024/11/Instruction-devoir-de-vigilance-03-24-FR.pdf
+  signature_date: '2024-11-24'
+  publication_date: null
+  effective_date: null
+  expiration_date: null
+  legal_status: uncertain
+  amendment_relationships: []
+  verification_status: verified
+  local_file_path: dz-instr-03-2024-fr.pdf
+  sha256: null
+  page_start: 1
+  page_end: null
+  metadata_basis: Official issuing authority PDF. Effective date and/or official publication
+    day remain unverified.
+- source_id: dz-instr-04-2024-fr
+  document_id: dz-instr-04-2024
+  document_title: Instruction 04-2024 relative aux virements électroniques
+  document_number: 04-2024
+  issuing_authority: Banque d’Algérie
+  document_type: official_instruction
+  authority_category: binding
+  language: fr
+  source_url: https://www.bank-of-algeria.dz/stoodroa/2024/11/Instruction-Virements-electroniques-04-24-FR.pdf
+  signature_date: '2024-11-24'
+  publication_date: null
+  effective_date: null
+  expiration_date: null
+  legal_status: uncertain
+  amendment_relationships: []
+  verification_status: verified
+  local_file_path: dz-instr-04-2024-fr.pdf
+  sha256: null
+  page_start: 1
+  page_end: null
+  metadata_basis: Official issuing authority PDF. Effective date and/or official publication
+    day remain unverified.
+- source_id: dz-instr-04-2026-fr
+  document_id: dz-instr-04-2026
+  document_title: Instruction 04-2026 fixant la procédure de connaissance clientèle
+  document_number: 04-2026
+  issuing_authority: Banque d’Algérie
+  document_type: official_instruction
+  authority_category: binding
+  language: fr
+  source_url: https://www.bank-of-algeria.dz/stoodroa/2026/05/Instruction-04-26-VF.pdf
+  signature_date: '2026-04-30'
+  publication_date: null
+  effective_date: null
+  expiration_date: null
+  legal_status: uncertain
+  amendment_relationships: []
+  verification_status: verified
+  local_file_path: dz-instr-04-2026-fr.pdf
+  sha256: null
+  page_start: 1
+  page_end: null
+  metadata_basis: Official issuing authority PDF. Effective date and/or official publication
+    day remain unverified.
+- source_id: dz-instr-04-2026-ar
+  document_id: dz-instr-04-2026
+  document_title: Instruction 04-2026 fixant la procédure de connaissance clientèle
+  document_number: 04-2026
+  issuing_authority: Banque d’Algérie
+  document_type: official_instruction
+  authority_category: binding
+  language: ar
+  source_url: https://www.bank-of-algeria.dz/stoodroa/2026/05/%D8%AA%D8%B9%D9%84%D9%8A%D9%85%D8%A9-04-26.pdf
+  signature_date: '2026-04-30'
+  publication_date: null
+  effective_date: null
+  expiration_date: null
+  legal_status: uncertain
+  amendment_relationships: []
+  verification_status: verified
+  local_file_path: dz-instr-04-2026-ar.pdf
+  sha256: null
+  page_start: 1
+  page_end: null
+  metadata_basis: Official issuing authority PDF. Effective date and/or official publication
+    day remain unverified.
+- source_id: dz-ctrf-02-2023-fr
+  document_id: dz-ctrf-02-2023
+  document_title: Instruction CTRF 02-2023
+  document_number: 02-2023
+  issuing_authority: CTRF
+  document_type: official_instruction
+  authority_category: binding
+  language: fr
+  source_url: https://www.bank-of-algeria.dz/stoodroa/2024/03/Instruction-CTRF-n%C2%B002-2023.pdf
+  signature_date: '2023-12-04'
+  publication_date: null
+  effective_date: null
+  expiration_date: null
+  legal_status: uncertain
+  amendment_relationships: []
+  verification_status: verified
+  local_file_path: dz-ctrf-02-2023-fr.pdf
+  sha256: null
+  page_start: 1
+  page_end: null
+  metadata_basis: Official issuing authority PDF. Effective date and/or official publication
+    day remain unverified.
+- source_id: dz-25-03-fr
+  document_id: dz-25-03
+  document_title: Règlement 25-03 relatif à la protection de la clientèle
+  document_number: 25-03
+  issuing_authority: Banque d’Algérie
+  document_type: banking_regulation
+  authority_category: binding
+  language: fr
+  source_url: https://www.joradp.dz/FTP/jo-francais/2025/F2025028.pdf
+  signature_date: '2025-04-14'
+  publication_date: '2025-05-07'
+  effective_date: '2025-05-09'
+  expiration_date: null
+  legal_status: verified
+  amendment_relationships: []
+  verification_status: verified
+  local_file_path: dz-25-03-fr.pdf
+  sha256: 3eb3054ae0b2f0dbddb2fbb8d26f50adb9a4af2f2db4d7cac81001e55a70e4b9
+  page_start: 24
+  page_end: 26
+  metadata_basis: Journal officiel and Civil Code article 4. Applicability date is
+    the conservative Alger publication rule (one full intervening day). Local circulation
+    elsewhere is unverified.
+- source_id: dz-05-01-fr
+  document_id: dz-05-01
+  document_title: Loi 05-01 relative à la prévention et à la lutte contre le blanchiment
+    et le financement du terrorisme
+  document_number: 05-01
+  issuing_authority: République algérienne démocratique et populaire
+  document_type: national_legislation
+  authority_category: binding
+  language: fr
+  source_url: https://www.joradp.dz/FTP/jo-francais/2005/F2005011.pdf
+  signature_date: '2005-02-06'
+  publication_date: '2005-02-09'
+  effective_date: null
+  expiration_date: null
+  legal_status: uncertain
+  amendment_relationships: []
+  verification_status: verified
+  local_file_path: dz-05-01-fr.pdf
+  sha256: 64a6c04a2b97d9ac876649f7173e6aac6d514004f7c143481093c67cda443f5c
+  page_start: 3
+  page_end: 6
+  metadata_basis: Original Journal officiel edition. Applicable provision history
+    requires amendment review.
+- source_id: dz-05-01-ar
+  document_id: dz-05-01
+  document_title: Loi 05-01 relative à la prévention et à la lutte contre le blanchiment
+    et le financement du terrorisme
+  document_number: 05-01
+  issuing_authority: République algérienne démocratique et populaire
+  document_type: national_legislation
+  authority_category: binding
+  language: ar
+  source_url: https://www.joradp.dz/FTP/jo-arabe/2005/A2005011.pdf
+  signature_date: '2005-02-06'
+  publication_date: '2005-02-09'
+  effective_date: null
+  expiration_date: null
+  legal_status: uncertain
+  amendment_relationships: []
+  verification_status: verified
+  local_file_path: dz-05-01-ar.pdf
+  sha256: 85a7e8d258ca720d396c51d6dd59fd9f91ca2d10e5a4ca8edb9b87fd3136e806
+  page_start: 3
+  page_end: 6
+  metadata_basis: Original Journal officiel edition. Applicable provision history
+    requires amendment review.
+- source_id: dz-23-09-fr
+  document_id: dz-23-09
+  document_title: Loi 23-09 portant loi monétaire et bancaire
+  document_number: 23-09
+  issuing_authority: République algérienne démocratique et populaire
+  document_type: national_legislation
+  authority_category: binding
+  language: fr
+  source_url: https://www.joradp.dz/FTP/jo-francais/2023/F2023043.pdf
+  signature_date: '2023-06-21'
+  publication_date: '2023-06-27'
+  effective_date: null
+  expiration_date: null
+  legal_status: uncertain
+  amendment_relationships: []
+  verification_status: verified
+  local_file_path: dz-23-09-fr.pdf
+  sha256: bbcaa402b00198d4014cfb1d12c9a6b1dce217733c9569107815efe5a39c871b
+  page_start: 4
+  page_end: 25
+  metadata_basis: Original Journal officiel edition. Applicable provision history
+    requires amendment review.
+- source_id: dz-23-09-ar
+  document_id: dz-23-09
+  document_title: Loi 23-09 portant loi monétaire et bancaire
+  document_number: 23-09
+  issuing_authority: République algérienne démocratique et populaire
+  document_type: national_legislation
+  authority_category: binding
+  language: ar
+  source_url: https://www.joradp.dz/FTP/jo-arabe/2023/A2023043.pdf
+  signature_date: '2023-06-21'
+  publication_date: '2023-06-27'
+  effective_date: null
+  expiration_date: null
+  legal_status: uncertain
+  amendment_relationships: []
+  verification_status: verified
+  local_file_path: dz-23-09-ar.pdf
+  sha256: a79febc82d21006b5b3ebba213937bc7a9cab9a9b8e86d917e8c2874d5ce733a
+  page_start: 4
+  page_end: 26
+  metadata_basis: Original Journal officiel edition. Applicable provision history
+    requires amendment review.
+- source_id: fatf-mer-2023-en
+  document_id: fatf-mer-2023
+  document_title: Algeria Mutual Evaluation Report 2023
+  document_number: MER-2023
+  issuing_authority: MENAFATF
+  document_type: international_evaluation_report
+  jurisdiction: international
+  authority_category: context
+  language: en
+  source_url: https://www.menafatf.org/sites/default/files/Newsletter/Mutual%20Evaluation%20Report%20of%20Algeria%20%28Eng%29.pdf
+  legal_status: context
+  verification_status: verified
+  local_file_path: fatf-mer-2023-en.pdf
+  page_start: 6
+  page_end: 15
+  metadata_basis: Official FATF-hosted MENAFATF evaluation. Executive summary excerpt.
+- source_id: dz-25-14-ar
+  document_id: dz-25-14
+  document_title: Règlement 25-14 modifiant et complétant le règlement 24-03
+  document_number: 25-14
+  issuing_authority: Banque d’Algérie
+  document_type: banking_regulation
+  authority_category: binding
+  language: ar
+  source_url: https://www.joradp.dz/FTP/jo-arabe/2025/A2025068.pdf
+  signature_date: '2025-09-24'
+  publication_date: '2025-10-14'
+  effective_date: '2025-10-16'
+  expiration_date: null
+  legal_status: verified
+  amendment_relationships: []
+  verification_status: verified
+  local_file_path: dz-25-14-ar.pdf
+  sha256: eb120bd02492bb36c7d5268bbf4cd2a9bc1f74c3034999cd13a51d8cd7e0620d
+  page_start: 25
+  page_end: 26
+  metadata_basis: Journal officiel and Civil Code article 4. Applicability date is
+    the conservative Alger publication rule (one full intervening day). Local circulation
+    elsewhere is unverified.
+- source_id: dz-25-03-ar
+  document_id: dz-25-03
+  document_title: Règlement 25-03 relatif à la protection de la clientèle
+  document_number: 25-03
+  issuing_authority: Banque d’Algérie
+  document_type: banking_regulation
+  authority_category: binding
+  language: ar
+  source_url: https://www.joradp.dz/FTP/jo-arabe/2025/A2025028.pdf
+  signature_date: '2025-04-14'
+  publication_date: '2025-05-07'
+  effective_date: '2025-05-09'
+  expiration_date: null
+  legal_status: verified
+  amendment_relationships: []
+  verification_status: verified
+  local_file_path: dz-25-03-ar.pdf
+  sha256: 79041364dc5847ff64e0ce1d1c1d75a80ecf7b46e52e29096128034c57cff975
+  page_start: 28
+  page_end: 30
+  metadata_basis: Journal officiel and Civil Code article 4. Applicability date is
+    the conservative Alger publication rule (one full intervening day). Local circulation
+    elsewhere is unverified.

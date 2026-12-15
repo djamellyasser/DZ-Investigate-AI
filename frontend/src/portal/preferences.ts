@@ -52,6 +52,18 @@ const french: Record<string, string> = {
   'From': 'Du', 'Through': 'Au', 'Apply': 'Appliquer', 'Search regulations': 'Rechercher dans la réglementation',
   'Official source': 'Source officielle', 'View PDF': 'Afficher le PDF', 'Verify again': 'Vérifier à nouveau',
   'From financial alerts to explainable investigations.': 'Des alertes financières aux enquêtes explicables.',
+  'Final investigation report': 'Rapport final d’enquête', 'Preview PDF': 'Aperçu PDF',
+  'Report PDF preview': 'Aperçu du rapport PDF', 'Open report editor': 'Ouvrir l’éditeur de rapport',
+  'Alert summary': 'Résumé de l’alerte', 'Analyst amendment': 'Modification de l’analyste',
+  'Edit draft sections': 'Modifier les sections du brouillon', 'Restore original AI draft': 'Restaurer le brouillon IA initial',
+  'No analyst observations recorded.': 'Aucune observation de l’analyste enregistrée.',
+  'A report is available after the workflow reaches human review.': 'Le rapport sera disponible après la préparation du brouillon pour validation humaine.',
+  'Executive summary': 'Résumé exécutif', 'Financial findings': 'Constats financiers',
+  'Regulatory references': 'Références réglementaires', 'Verified financial findings and evidence': 'Constats financiers vérifiés et preuves',
+  'Missing information and limitations': 'Informations manquantes et limites',
+  'Investigation conclusion': 'Conclusion de l’enquête', 'Recommended next steps': 'Prochaines étapes recommandées',
+  'Supporting evidence': 'Éléments à l’appui', 'Contradicting evidence': 'Éléments contradictoires',
+  'Report language': 'Langue du rapport',
 }
 export type Locale = 'en' | 'fr'
 export const Preferences = createContext({

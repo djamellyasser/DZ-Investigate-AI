@@ -1,14 +1,12 @@
 """Validated regulatory corpus configuration."""
 from datetime import date
 from functools import lru_cache
-from pathlib import Path
 from typing import Literal
 from urllib.parse import urlsplit
 
 import yaml
+from app.core.config import ROOT
 from pydantic import BaseModel, ConfigDict, Field, model_validator
-
-ROOT = Path(__file__).resolve().parents[3]
 OFFICIAL = frozenset({"bank-of-algeria.dz", "www.bank-of-algeria.dz", "joradp.dz",
                       "www.joradp.dz", "ctrf.mf.gov.dz", "fatf-gafi.org", "www.fatf-gafi.org", "menafatf.org", "www.menafatf.org"})
 

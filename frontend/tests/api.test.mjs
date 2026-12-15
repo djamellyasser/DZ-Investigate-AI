@@ -3,11 +3,19 @@ import test from 'node:test'
 import { readFile } from 'node:fs/promises'
 import ts from 'typescript'
 
-const source = await readFile(new URL('../src/portal/api.ts', import.meta.url), 'utf8')
-const { outputText } = ts.transpileModule(source, {
+const apiConfig = (await readFile(new URL('../src/config/api.ts', import.meta.url), 'utf8'))
+  .replaceAll('import.meta.env.VITE_API_BASE_URL', 'undefined')
+  .replaceAll('import.meta.env.PROD', 'true')
+const apiSource = (await readFile(new URL('../src/portal/api.ts', import.meta.url), 'utf8'))
+  .replace("import { API_ROOT } from '../config/api'", '')
+const { outputText } = ts.transpileModule(apiConfig + apiSource, {
   compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
 })
-const { api, params, RequestError } = await import('data:text/javascript;base64,' + Buffer.from(outputText).toString('base64'))
+const { api, params, RequestError, API_ROOT } = await import('data:text/javascript;base64,' + Buffer.from(outputText).toString('base64'))
+
+test('uses same-origin production API prefix once', () => {
+  assert.equal(API_ROOT, '/api')
+})
 
 test('builds bounded directory requests and includes the authenticated session', async t => {
   const fetch = t.mock.method(globalThis, 'fetch', async () => Response.json({items: [], total: 100000, page: 2, limit: 25}))

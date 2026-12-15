@@ -36,6 +36,7 @@ def tool_result(result):
     values = {key: value for key, value in (data.get("figures") or {}).items() if key in FIGURES}
     return {
         "counts": counts, "figures": values,
+        "missing_documents": bool(data.get("missing_documents")),
         "verification_status": data.get("verification_status"),
         "references": references(result.get("source_references", [])),
         "limitations": result.get("limitations", [])[:3],

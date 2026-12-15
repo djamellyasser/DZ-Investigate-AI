@@ -45,7 +45,7 @@ def monitoring_connection(*, read_only, engine=None):
             if not read_only:
                 connection.execute(LOCK)
             revision = connection.execute(text("SELECT version_num FROM public.alembic_version")).scalar_one()
-            if revision not in {REVISION, "0008_investigation_toolkit", "0009_regulatory_rag", "0010_portal", "0011_regulatory_chat", "0012_case_execution_controls"}:
+            if revision not in {REVISION, "0008_investigation_toolkit", "0009_regulatory_rag", "0010_portal", "0011_regulatory_chat", "0012_case_execution_controls", "0013_investigation_indexes", "0014_report_language"}:
                 raise ValueError(f"Monitoring requires revision {REVISION}")
             yield connection
     finally:

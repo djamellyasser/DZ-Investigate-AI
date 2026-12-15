@@ -21,7 +21,14 @@ const Workspace = lazy(() => import('./portal/workspace').then(module => ({ defa
 
 export default function App() {
   const [user, setUser] = useState<Session | null>()
-  const [locale, setLocale] = useState<Locale>(()=>localStorage.getItem('dz:locale') === 'fr' ? 'fr' : 'en')
+  const [locale, setLocale] = useState<Locale>(()=>{
+    if (!localStorage.getItem('dz:locale-migrated-fr')) {
+      localStorage.setItem('dz:locale-migrated-fr', '1')
+      localStorage.setItem('dz:locale', 'fr')
+      return 'fr'
+    }
+    return localStorage.getItem('dz:locale') === 'en' ? 'en' : 'fr'
+  })
   const [dark, setDark] = useState(()=>localStorage.getItem('dz:theme') === 'dark')
   useEffect(() => {
     const abort = new AbortController()

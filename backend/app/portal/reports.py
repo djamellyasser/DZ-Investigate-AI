@@ -20,10 +20,28 @@ INK = colors.HexColor("#111827")
 def render_pdf(case, revision, customer=None, graph=None):
     buffer = BytesIO()
     approved = (revision.get("review") or {}).get("disposition") == "reviewed"
-    label = "HUMAN REVIEWED" if approved else "DRAFT — PENDING APPROVAL"
     draft = case["summary"]["draft"]
     alert = case["summary"].get("alert", {})
-    analysis = draft.get("analysis") or {}
+    analysis = revision.get("analysis") or draft.get("analysis") or {}
+    french = revision.get("language", analysis.get("language", "en")) == "fr"
+    labels = {
+        "HUMAN REVIEWED": "VALIDÉ PAR UN ANALYSTE", "DRAFT — PENDING APPROVAL": "BROUILLON — EN ATTENTE DE VALIDATION",
+        "Executive summary": "Résumé exécutif", "Customer profile": "Profil du client",
+        "Financial relationships": "Relations financières", "Verified financial findings and evidence": "Constats financiers vérifiés et preuves",
+        "Observation": "Observation", "Value": "Valeur", "Source references": "Références sources",
+        "Regulatory references": "Références réglementaires", "Alternative hypotheses": "Hypothèses alternatives",
+        "Missing information and limitations": "Informations manquantes et limites",
+        "Investigation conclusion": "Conclusion de l’enquête", "Recommended next steps": "Prochaines étapes recommandées",
+        "Analyst observations": "Observations de l’analyste", "Human validation": "Validation humaine",
+        "Confidential  |  Synthetic banking investigation": "Confidentiel  |  Enquête bancaire sur données synthétiques",
+        "Historical cutoff": "Date limite historique", "Alert": "Alerte", "Verified regulatory source": "Source réglementaire vérifiée",
+        "Official passage": "Passage officiel", "Review relevance": "Pertinence pour l’examen",
+        "Unverified analyst text": "Texte de l’analyste non vérifié", "None recorded.": "Aucun élément enregistré.",
+        "No verified citations were returned.": "Aucune référence vérifiée n’a été fournie.",
+    }
+    def text(value):
+        return labels.get(value, value) if french else value
+    label = text("HUMAN REVIEWED" if approved else "DRAFT — PENDING APPROVAL")
     verified = {fact["id"]: fact["description"] for fact in draft["facts"]}
 
     def money_text(value):
@@ -47,7 +65,7 @@ def render_pdf(case, revision, customer=None, graph=None):
         return Paragraph(escape(money_text(value)).replace("\n", "<br/>"), styles[style] if isinstance(style, str) else style)
 
     def section(title, values):
-        story.append(paragraph(title, "Heading2"))
+        story.append(paragraph(text(title), "Heading2"))
         story.extend(paragraph(value) for value in values)
         story.append(Spacer(1, 5))
 
@@ -82,7 +100,7 @@ def render_pdf(case, revision, customer=None, graph=None):
             "Connectivity alone cannot establish fraud.",
         ])
     section("Verified financial findings and evidence", analysis.get("financial", []))
-    rows = [["Observation", "Value", "Source references"]] + [
+    rows = [[text("Observation"), text("Value"), text("Source references")]] + [
         [fact["description"].replace(" in centimes", "").replace("_centimes", " (DZD)"), fact_value(fact),
          ", ".join(r["record_id"] for r in fact["references"]) or (fact.get("provenance") or {}).get("sha256", "")]
         for fact in draft["facts"] if fact["verification_arguments"]["claim_type"] != "regulatory_citation"
@@ -93,12 +111,16 @@ def render_pdf(case, revision, customer=None, graph=None):
     for item in citations:
         meta = analysis.get("citations", {}).get(item["id"], {})
         value = item["value"]
-        excerpt = " ".join((meta.get("text") or "").split())
-        regulatory.append(f'{meta.get("document_title") or "Verified regulatory source"} · Article {value["article_number"]} · '
+        translated_passage = meta.get("translated_text")
+        excerpt = " ".join(((meta.get("text") or "") if french else (translated_passage or "")).split())
+        title = meta.get("document_title") if french else meta.get("translated_document_title")
+        regulatory.append(f'Citation {item["id"]} · {title or ("Verified regulatory source" if not french else text("Verified regulatory source"))} · Article {value["article_number"]} · '
                           f'PDF pages {value["pdf_pages"]}\n{value["source_url"]}')
-        if excerpt:
+        if not french and not translated_passage:
+            regulatory.append("Regulatory passage translation unavailable. Review the original source in the Evidence Center.")
+        elif excerpt:
             short = excerpt if len(excerpt) <= 650 else excerpt[:650].rsplit(" ", 1)[0] + " …"
-            regulatory.append(f'Official passage: “{short}”')
+            regulatory.append(f'{text("Official passage") if french else "Unofficial English translation"}: “{short}”')
         rule = alert.get("alert_type")
         focus = {"R01": "documenting and reviewing the unusual amount and its economic purpose",
                  "R09": "reviewing the complaint, transaction records and handling history",
@@ -110,7 +132,7 @@ def render_pdf(case, revision, customer=None, graph=None):
         }
         matched = list(dict.fromkeys(topic for term, topic in topics.items() if term in excerpt.casefold()))
         relevance = f"The excerpt addresses {', '.join(matched)}. " if matched else "The excerpt is a research lead. "
-        regulatory.append(f"Review relevance: {relevance}Consult the provision when {focus}. "
+        regulatory.append(f"{text('Review relevance')}: {relevance}Consult the provision when {focus}. "
                           "The citation does not establish that the provision applies to the institution or that a breach occurred.")
     section("Regulatory references", regulatory or ["No verified citations were returned."])
     hypotheses = []
@@ -141,7 +163,7 @@ def render_pdf(case, revision, customer=None, graph=None):
         canvas.drawString(18*mm, height-13*mm, "DZ-INVESTIGATE AI")
         canvas.setFont("Helvetica", 8)
         canvas.drawRightString(width-18*mm, height-13*mm, label)
-        canvas.drawString(18*mm, 11*mm, "Confidential  |  Synthetic banking investigation")
+        canvas.drawString(18*mm, 11*mm, text("Confidential  |  Synthetic banking investigation"))
         canvas.drawRightString(width-18*mm, 11*mm, f"Page {doc.page}")
 
     SimpleDocTemplate(buffer, pagesize=A4, leftMargin=18*mm, rightMargin=18*mm, topMargin=21*mm,

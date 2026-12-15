@@ -7,7 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from starlette.middleware.exceptions import ExceptionMiddleware
 
 from app.api.routes.status import DESCRIPTION, router
-from app.core.config import Settings, get_settings
+from app.core.config import Settings, get_settings, validate_runtime_settings
 from app.core.errors import (
     ServiceUnavailable,
     database_error_handler,
@@ -31,12 +31,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
+        validate_runtime_settings(settings)
         configure_logging(settings.debug)
         engine = build_engine(settings)
         reader, writer = toolkit_engines(settings)
         try:
             regulatory_model = None
-            if os.getenv("DZ_REGULATORY_DENSE", "1") == "1":
+            dense_default = "0" if os.getenv("VERCEL") == "1" else "1"
+            if os.getenv("DZ_REGULATORY_DENSE", dense_default) == "1":
                 from app.rag.config import settings as rag_settings
                 from app.rag.embeddings import encoder
                 try:
@@ -64,7 +66,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.add_middleware(ExceptionMiddleware, handlers={Exception: unexpected_error_handler})
     app.add_middleware(
         CORSMiddleware, allow_origins=settings.cors_origins,
-        allow_methods=["GET", "POST"], allow_headers=["Content-Type", "Last-Event-ID"], allow_credentials=True,
+        allow_methods=["GET", "POST", "PATCH", "PUT", "DELETE", "OPTIONS"],
+        allow_headers=["Authorization", "Content-Type", "Last-Event-ID"], allow_credentials=True,
     )
     app.add_exception_handler(ServiceUnavailable, database_error_handler)
     app.add_exception_handler(LLMError, llm_error_handler)
@@ -73,6 +76,35 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.get("/health", include_in_schema=False)
     def legacy_health() -> dict[str, str]:
         return {"status": "ok"}
+
+    @app.get("/ready", include_in_schema=False)
+    def readiness():
+        from fastapi.responses import JSONResponse
+        from sqlalchemy import text
+        from sqlalchemy.exc import SQLAlchemyError
+        from app.storage.objects import ObjectStorageError, check_storage
+
+        dependencies = {"database": "ok", "toolkit": "ok", "document_storage": "local"}
+        failures = []
+        try:
+            with app.state.engine.connect() as connection:
+                connection.execute(text("SELECT 1")).scalar_one()
+        except SQLAlchemyError:
+            dependencies["database"] = "unavailable"
+            failures.append("database")
+        try:
+            with app.state.registry.reader.connect() as connection:
+                connection.execute(text("SELECT 1")).scalar_one()
+        except SQLAlchemyError:
+            dependencies["toolkit"] = "unavailable"
+            failures.append("toolkit")
+        try:
+            dependencies["document_storage"] = check_storage(required=os.getenv("VERCEL") == "1")
+        except ObjectStorageError:
+            dependencies["document_storage"] = "unavailable"
+            failures.append("document_storage")
+        body = {"status": "ready" if not failures else "not_ready", "dependencies": dependencies}
+        return body if not failures else JSONResponse(body, status_code=503)
 
     return app
 

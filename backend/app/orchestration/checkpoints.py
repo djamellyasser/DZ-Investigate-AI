@@ -1,8 +1,10 @@
 """PostgreSQL checkpoint and call accounting for a dedicated workflow database."""
 from contextlib import contextmanager
+import os
 
 import psycopg
 from langgraph.checkpoint.postgres import PostgresSaver
+from psycopg.conninfo import conninfo_to_dict
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 
@@ -12,7 +14,10 @@ class PostgresCheckpoints:
         self.dsn = dsn
 
     def _connect(self):
-        return psycopg.connect(self.dsn, autocommit=True, prepare_threshold=None,
+        options = conninfo_to_dict(self.dsn)
+        if os.getenv("VERCEL") == "1":
+            options["sslmode"] = "require"
+        return psycopg.connect(**options, autocommit=True, prepare_threshold=None,
                                row_factory=dict_row, connect_timeout=5,
                                options="-c statement_timeout=15000 -c lock_timeout=5000")
 

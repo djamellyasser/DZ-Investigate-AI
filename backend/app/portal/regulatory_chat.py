@@ -4,7 +4,7 @@ from datetime import date
 from typing import Annotated, Literal
 from uuid import UUID, uuid4
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
@@ -101,7 +101,8 @@ def stop(request: Request, identifier: UUID, user: User):
 
 
 @router.post("/{identifier}/answer")
-def answer(request: Request, identifier: UUID, user: User, body: Ask):
+def answer(request: Request, identifier: UUID, user: User, body: Ask,
+           background: BackgroundTasks, poll: bool = False):
     origin(request)
     generation = uuid4()
     with database(request) as conn:
@@ -230,6 +231,13 @@ def answer(request: Request, identifier: UUID, user: User, body: Ask):
                 yield event("failure", {"message": message})
         finally:
             update(status="stopped")
+
+    if poll:
+        def generate_in_background():
+            for _ in events():
+                pass
+        background.add_task(generate_in_background)
+        return {"turn_id": str(turn["id"])}
 
     return StreamingResponse(events(), media_type="text/event-stream",
                              headers={"Cache-Control": "no-cache, no-store", "X-Accel-Buffering": "no"})

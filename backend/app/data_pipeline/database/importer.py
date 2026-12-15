@@ -68,7 +68,7 @@ def import_release(engine, release, *, extra_validation=None):
                 raise ValueError("Registered counts differ from validated data")
     return report | {"status": status, "inserted_counts": report["counts"] if status == "imported" else
                      dict.fromkeys(report["counts"], 0), "release_sha256": release.release_id,
-                     "first_imported_at": imported_at.isoformat(), "database_seconds": round(perf_counter() - started, 3)}
+                     "first_imported_at": imported_at.astimezone(timezone.utc).isoformat(), "database_seconds": round(perf_counter() - started, 3)}
 
 
 def validate_release(engine, release, *, extra_validation=None):
@@ -82,4 +82,4 @@ def validate_release(engine, release, *, extra_validation=None):
         if extra_validation is not None:
             extra_validation(connection, report)
         release.check_unchanged()
-        return report | {"release_sha256": release.release_id, "first_imported_at": receipt["imported_at"].isoformat()}
+        return report | {"release_sha256": release.release_id, "first_imported_at": receipt["imported_at"].astimezone(timezone.utc).isoformat()}

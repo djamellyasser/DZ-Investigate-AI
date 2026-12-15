@@ -24,7 +24,8 @@ def store(request):
     checkpoints = PostgresCheckpoints(dsn)
     with _guard:
         if dsn not in _initialized:
-            checkpoints.setup()
+            if os.environ.get("VERCEL") != "1":
+                checkpoints.setup()
             _initialized.add(dsn)
     return checkpoints
 
@@ -53,7 +54,7 @@ def workflow(request, row, reviewer=None):
 
     return InvestigationWorkflow(request.app.state.registry, request.app.state.llm, store(request),
                                  load_budget(), authorize_review=lambda identity, _: identity == reviewer,
-                                 observe=observe, required_branches=("customer", "transaction", "compliance"),
+                                 observe=observe,
                                  should_stop=should_stop)
 
 

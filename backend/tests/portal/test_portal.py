@@ -107,7 +107,22 @@ def test_portal_journey(portal_settings, monkeypatch):
         assert state["status"] == "awaiting_review", state["events"]
         assert state["evidence"] and state["report"]["version"] == 1
         assert all(item["fact"]["verification_event"] for item in state["evidence"])
-        assert state["summary"]["draft"]["facts"] and state["summary"]["usage"]["llm_calls"] == 6
+        assert state["summary"]["draft"]["facts"] and state["summary"]["usage"]["llm_calls"] >= 6
+        plan = client.get(base+f"/investigations/{case}/plan")
+        assert plan.status_code == 200, plan.text
+        assert plan.json()["plan_history"][0]["kind"] == "plan.created"
+        assert plan.json()["completed"] > 0
+        assert not plan.json()["human_review_completed"]
+        assert client.get(base+f"/investigations/{case}/hypotheses").json()[0]["checks"]
+        assert client.get(base+f"/investigations/{case}/related-cases").status_code == 200
+        snapshot = client.get(base+f"/investigations/{case}/snapshot", params={"cutoff": state["cutoff"]})
+        assert snapshot.status_code == 200 and not snapshot.json()["evidence"]
+        fact_id = state["evidence"][0]["fact"]["id"]
+        rechecked = client.post(base+f"/investigations/{case}/evidence/{fact_id}/verify")
+        assert rechecked.status_code == 200, rechecked.text
+        history = client.get(base+f"/investigations/{case}/evidence/{fact_id}/verification-history").json()
+        assert history[0]["payload"]["result"] == rechecked.json()
+
         assert {item["payload"]["agent"] for item in state["events"] if item["kind"] == "agent.finished"} == {
             "supervisor", "customer", "transaction", "compliance", "verify", "report"}
         assert client.get(base+"/documents/DZ-DOC-0000077/pdf").content.startswith(b"%PDF")
@@ -130,8 +145,12 @@ def test_portal_journey(portal_settings, monkeypatch):
         draft_text = " ".join(" ".join(page.extract_text().split()) for page in draft_pdf.pages)
         for phrase in ("account-specific threshold", "DZD 158,158.17", "+271.7%", "Observation:", "Baseline:",
                        "attempts across", "External flow is not profit", "retained scoped slice",
-                       "Official passage", "Contradictory evidence", "Investigation conclusion", "Recommended next steps"):
+                       "Regulatory passage translation unavailable", "Contradictory evidence",
+                       "Investigation conclusion", "Recommended next steps"):
             assert phrase in draft_text
+        failed_translation = client.post(base+f"/reports/{case}/language", json={"language":"fr"})
+        assert failed_translation.status_code == 503
+        assert len(client.get(base+f"/reports/{case}").json()["items"]) == 1
         edit = client.post(base+f"/reports/{case}",json={"version":1,"title":"R01 draft","observations":"Analyst notes",
             "sections":{"financial_findings":"Analyst-provided text"}})
         assert edit.json()["version"] == 2 and edit.json()["sections"]["financial_findings"] == "Analyst-provided text"
@@ -151,5 +170,15 @@ def test_portal_journey(portal_settings, monkeypatch):
         assert "HUMAN REVIEWED" in approved_pdf.pages[0].extract_text()
         assert "Unverified analyst text" in "\n".join(page.extract_text() for page in approved_pdf.pages)
         assert client.get(base+"/audit?kind=human").json()["total"] == 1
+        replay = client.post(base+f"/investigations/{case}/replay", json={"cutoff": state["cutoff"]})
+        assert replay.status_code == 202, replay.text
+        replay_id = replay.json()["id"]
+        assert replay_id != case
+        replayed = client.get(base+f"/investigations/{replay_id}").json()
+        assert replayed["status"] == "awaiting_review", replayed["events"]
+        assert replayed["cutoff"] == state["cutoff"]
+        matches = client.get(base+f"/investigations/{replay_id}/related-cases").json()
+        assert any(item["id"] == case and "account" in item["shared"] for item in matches)
+        assert client.get(base+f"/investigations/{case}").json()["status"] == "reviewed"
         assert client.post(base+"/logout").status_code == 200
         assert client.get(base+"/session").status_code == 401

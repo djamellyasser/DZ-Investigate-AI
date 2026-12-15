@@ -7,7 +7,7 @@ import re
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
-from fastapi.responses import FileResponse, Response
+from fastapi.responses import Response
 from pydantic import BaseModel, Field
 
 from app.core.config import ROOT
@@ -16,6 +16,7 @@ from app.portal.cases import establish, execute
 from app.portal.storage import database, one, query
 from app.rag.config import settings
 from app.rag.service import search
+from app.storage.objects import ObjectStorageError, read_bytes
 from app.repositories.banking import BankingRepository
 from app.repositories.toolkit import ToolkitRepository, connect
 from app.tools.helpers import portable_document
@@ -161,17 +162,22 @@ def document_record(request, identifier):
 
 
 def pdf_file(directory: Path, filename: str, expected: str | None, pattern: str):
-    from hashlib import file_digest
+    from hashlib import sha256
     if not re.fullmatch(pattern, filename):
         raise HTTPException(404, "PDF unavailable.")
     path = directory / filename
-    if not expected or path.is_symlink() or not path.is_file():
+    if not expected:
         raise HTTPException(404, "PDF unavailable.")
-    with path.open("rb") as file:
-        if file_digest(file, "sha256").hexdigest() != expected:
-            raise HTTPException(409, "PDF integrity check failed.")
-    return FileResponse(path, media_type="application/pdf", filename=filename, content_disposition_type="inline",
-                        headers={"Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff"})
+    prefix = "regulatory/raw" if directory.name == "raw" else "enriched/documents"
+    try:
+        content = read_bytes(f"{prefix}/{filename}", local_path=path)
+    except ObjectStorageError:
+        raise HTTPException(404, "PDF unavailable in configured document storage.") from None
+    if sha256(content).hexdigest() != expected:
+        raise HTTPException(409, "PDF integrity check failed.")
+    return Response(content, media_type="application/pdf", headers={
+        "Content-Disposition": f'inline; filename="{filename}"',
+        "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff"})
 
 
 @router.get("/documents/{identifier}")

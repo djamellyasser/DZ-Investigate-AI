@@ -149,7 +149,7 @@ export function FraudInvestigation() {
       </Panel>
     </div>
     {caseId&&<>
-      <CaseStream id={caseId} enabled={running} onComplete={settled} add={receive}/>
+      <CaseStream id={caseId} enabled={running} onComplete={settled} add={receive} onError={setError}/>
       <Panel title="Investigation execution" action={<Badge value={cancelPending&&running?'pause requested':state.data?.status||'queued'}/>}>
         <div className="agent-metrics">
           <span><CircleCheck size={18}/><strong>{completed} / {agents.length}</strong> agents completed</span>

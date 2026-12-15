@@ -1,4 +1,5 @@
 from functools import lru_cache
+import os
 from pathlib import Path
 from typing import Literal
 
@@ -6,7 +7,13 @@ from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy import URL, make_url
 
-ROOT = Path(__file__).resolve().parents[3]
+def project_root(module_file: str | Path) -> Path:
+    path = Path(module_file).resolve()
+    repository_root, package_root = path.parents[3], path.parents[2]
+    return repository_root if (repository_root / "configs").is_dir() else package_root
+
+
+ROOT = project_root(__file__)
 
 
 class Settings(BaseSettings):
@@ -35,6 +42,8 @@ class Settings(BaseSettings):
     toolkit_draft_database_url: SecretStr | None = None
 
     groq_api_key: SecretStr = SecretStr("")
+    demo_analyst_password: SecretStr = Field(default=SecretStr(""), validation_alias="DZ_DEMO_ANALYST_PASSWORD")
+    demo_admin_password: SecretStr = Field(default=SecretStr(""), validation_alias="DZ_DEMO_ADMIN_PASSWORD")
     llm_provider: Literal["groq"] = "groq"
     llm_model: str = "openai/gpt-oss-20b"
     llm_temperature: float = Field(default=0.2, ge=0, le=2)
@@ -58,3 +67,26 @@ class Settings(BaseSettings):
 @lru_cache
 def get_settings() -> Settings:
     return Settings()
+
+
+def validate_runtime_settings(settings: Settings) -> None:
+    """Fail at startup with actionable names, never print configured secret values."""
+    if os.getenv("VERCEL") != "1" and settings.app_env.lower() != "production":
+        return
+    missing = []
+    if settings.database_url is None:
+        missing.append("DATABASE_URL")
+    elif settings.sqlalchemy_url().host in {"localhost", "127.0.0.1", "database"}:
+        missing.append("DATABASE_URL (must point to external PostgreSQL in production)")
+    if not settings.groq_api_key.get_secret_value().strip():
+        missing.append("GROQ_API_KEY")
+    if len(settings.demo_analyst_password.get_secret_value()) < 12:
+        missing.append("DZ_DEMO_ANALYST_PASSWORD (at least 12 characters)")
+    if not settings.cors_origins or any(not origin.startswith("https://") for origin in settings.cors_origins):
+        missing.append("CORS_ORIGINS (explicit HTTPS frontend origin list)")
+    if os.getenv("VERCEL") == "1":
+        for name in ("INVESTIGATION_CHECKPOINT_DSN", "DZ_OBJECT_BUCKET"):
+            if not os.getenv(name):
+                missing.append(name)
+    if missing:
+        raise RuntimeError("Production configuration is incomplete: " + ", ".join(missing))

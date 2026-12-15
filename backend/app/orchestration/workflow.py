@@ -26,6 +26,7 @@ class InvestigationState(TypedDict, total=False):
     alert: Record
     alert_id: str
     branches: list[Branch]
+    visited_branches: list[Branch]
     round_number: int
     research_branches: list[Branch]
     findings: Annotated[list[Record], add]
@@ -43,8 +44,11 @@ class InvestigationPaused(Exception):
 def investigation_graph(run, checkpointer, approved_review=None, required_branches=(), should_stop=None):
     def plan(state):
         alert, proposal, seed = supervisor(run)
-        return {"alert": alert, "branches": list(dict.fromkeys([*proposal.branches, *required_branches])) if alert else [],
-                "findings": [seed.model_dump(mode="json")], "round_number": 0}
+        branches = list(dict.fromkeys([*proposal.branches, *required_branches])) if alert else []
+        run.observe("plan.created", {"branches": branches, "rule": alert.get("alert_type"),
+                                     "reason": "Alert profile and specialist selection"})
+        return {"alert": alert, "branches": branches,
+                "findings": [seed.model_dump(mode="json")], "round_number": 0, "visited_branches": branches}
 
     def fanout(state):
         return [Send(branch, {"alert": state["alert"], "round_number": state["round_number"]})
@@ -59,6 +63,12 @@ def investigation_graph(run, checkpointer, approved_review=None, required_branch
     def evidence(state):
         verified, assessment = verify(run, [Finding.model_validate(item) for item in state["findings"]])
         requested = list(assessment.research)
+        # Try newly relevant specialists once even when model assessment is unavailable.
+        unlocked = {"identity_documentation": "customer", "complaint_followup": "customer",
+                    "regulatory_applicability": "compliance", "counterparty_context": "transaction"}
+        visited = set(state.get("visited_branches", state["branches"]))
+        requested.extend(unlocked[gap] for gap in verified.missing
+                         if gap in unlocked and unlocked[gap] not in visited)
         if not verified.facts:
             requested.extend(state["branches"])
         # A citation gap can be addressed with a different, bounded source query.
@@ -74,10 +84,20 @@ def investigation_graph(run, checkpointer, approved_review=None, required_branch
                 and state["research_branches"]
                 and run.can_research()):
             return "research"
+        reason = "required_checks_finished"
+        if state["research_branches"]:
+            reason = "execution_budget_reached" if not run.can_research() else "iteration_limit_reached"
+        if (state["verified"].get("missing") or any(check.get("contradiction") for check in state["assessment"].get("checks", []))) and reason == "required_checks_finished":
+            reason = "human_input_required"
+        run.observe("plan.stopped", {"reason": reason, "pending_branches": state["research_branches"]})
         return "report"
 
     def research(state):
+        run.observe("plan.updated", {"branches": state["research_branches"],
+                                     "reason": "Evidence assessment identified follow-up research",
+                                     "round": state["round_number"] + 1})
         return {"branches": state["research_branches"],
+                "visited_branches": list(dict.fromkeys([*state.get("visited_branches", state["branches"]), *state["research_branches"]])),
                 "round_number": state["round_number"] + 1}
 
     def draft(state):

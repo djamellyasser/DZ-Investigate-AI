@@ -4,6 +4,8 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api, label, params, record, rows, str, url, type Draft, type EventEntry, type Fact, type Investigation, type Page, type Revision, type Row, type ToolResult } from './api'
 import { ActivityEvents } from './dashboard'
 import { useData } from './hooks'
+import { HypothesisAssessments, RelatedCases, ReplayControls } from './investigation-intelligence'
+import { InvestigationPlan } from './investigation-plan'
 import { GraphExplorer, Regulations } from './intelligence'
 import { usePreferences } from './preferences'
 import { Badge, Detail, Drawer, Empty, Heading, Load, Pager, Panel, RecordList, Table, TextValues } from './ui'
@@ -27,16 +29,46 @@ function StageList({ events, status }: { events: EventEntry[]; status: string })
   })}</div>
 }
 
-export function CaseStream({ id, enabled, onComplete, add }: { id: string; enabled: boolean; onComplete: () => void; add: (entry: EventEntry) => void }) {
+export function CaseStream({ id, enabled, onComplete, add, onError }: { id: string; enabled: boolean; onComplete: () => void; add: (entry: EventEntry) => void; onError?: (message: string) => void }) {
   useEffect(() => {
     if (!enabled) return
-    const source = new EventSource(url(`/investigations/${id}/events`), {withCredentials:true})
-    source.onmessage = message => {
+    let source: EventSource | undefined
+    let timer: ReturnType<typeof setTimeout> | undefined
+    let wake: (() => void) | undefined
+    let stopped = false
+    const controller = new AbortController()
+    const poll = async () => {
+      let cursor = 0
+      while (!stopped) {
+        try {
+          const result = await api<{events: EventEntry[]; status: string}>(`/investigations/${id}/events?poll=true&after=${cursor}`, undefined, controller.signal)
+          result.events.forEach(entry => { add(entry); cursor = Math.max(cursor, entry.seq) })
+          onError?.('')
+          if (!['queued', 'running'].includes(result.status)) { onComplete(); return }
+        } catch (error) {
+          if (controller.signal.aborted) return
+          onError?.(`Investigation event polling failed: ${(error as Error).message}`)
+        }
+        await new Promise<void>(resolve => {
+          wake = resolve
+          timer = setTimeout(() => { wake = undefined; resolve() }, 1500)
+        })
+      }
+    }
+    const cleanup = () => { stopped = true; controller.abort(); if (timer) clearTimeout(timer); wake?.(); source?.close() }
+    const sourceInstance = new EventSource(url(`/investigations/${id}/events`), {withCredentials:true})
+    source = sourceInstance
+    sourceInstance.onmessage = message => {
       try { add(JSON.parse(message.data) as EventEntry) } catch { /* Reconnect uses the last persisted event id. */ }
     }
-    source.addEventListener('settled', () => { source.close(); onComplete() })
-    return () => source.close()
-  }, [id, enabled, add, onComplete])
+    sourceInstance.addEventListener('settled', () => { sourceInstance.close(); onComplete() })
+    sourceInstance.onerror = () => {
+      sourceInstance.close()
+      source = undefined
+      void poll()
+    }
+    return cleanup
+  }, [id, enabled, add, onComplete, onError])
   return null
 }
 
@@ -57,12 +89,17 @@ export function Investigations({ reports = false }: { reports?: boolean }) {
     </Panel></>
 }
 
-const tabs = ['Overview','Customer','Transactions','Financial Graph','Regulations','Evidence','Timeline','Assistant'] as const
+const tabs = ['Overview','Investigation Plan','Customer','Transactions','Financial Graph','Regulations','Evidence','Hypotheses','Related Cases','Timeline','Assistant'] as const
 type Tab = typeof tabs[number]
 
 export function Workspace() {
   const { id = '' } = useParams()
+  return <CaseWorkspace key={id} id={id}/>
+}
+
+function CaseWorkspace({ id }: { id: string }) {
   const { t, date } = usePreferences()
+  const [inspectedFact, setInspectedFact] = useState<Fact>()
   const [tab, setTab] = useState<Tab>('Overview')
   const [live, setLive] = useState<Record<number, EventEntry>>({})
   const [failure, setFailure] = useState('')
@@ -87,19 +124,28 @@ export function Workspace() {
       {data.report && <Link className="button primary" to={`/reports/${id}`}><FileCheck2 size={16}/>{t('Review report')}</Link>}</div>}/>
     <Load {...state} retry={state.reload}/><Load error={failure}/>
     {data && <>
-      <CaseStream id={id} enabled={active} add={capture} onComplete={onSettled}/>
+      <CaseStream id={id} enabled={active} add={capture} onComplete={onSettled} onError={setFailure}/>
       <div className="case-context"><span><Clock3 size={15}/> Historical cutoff · {date(data.cutoff,true)}</span><span><Users size={15}/> {t('Assigned analyst')} · {data.analyst}</span><span><Shield size={15}/> Scoped evidence</span></div>
       <div className="workspace-grid">
         <div className="workspace-main"><div className="tabs" role="tablist" aria-label="Workspace sections">
           {tabs.map(item=><button key={item} role="tab" aria-selected={tab===item} onClick={()=>setTab(item)}>{t(item)}</button>)}</div>
           {tab === 'Overview' && <><Intel id={id} section="alert" title="Alert details"/><DraftNotes draft={data.summary.draft}/></>}
+          {tab === 'Investigation Plan' && <InvestigationPlan id={id} onChange={state.reload}
+            eventSequence={events.findLast(item => item.kind.startsWith('plan.') || item.kind === 'tool.started' || item.kind === 'tool.finished')?.seq}/>}
           {tab === 'Customer' && <><Intel id={id} section="customer" title="Customer intelligence"/><Intel id={id} section="documents" title="KYC documents"/>
             <Intel id={id} section="profiles" title="Financial profiles"/><Intel id={id} section="complaints" title="Complaints"/></>}
           {tab === 'Transactions' && <><Intel id={id} section="statistics" title="Transaction analysis"/><Intel id={id} section="transactions" title="Supporting transactions"/></>}
           {tab === 'Financial Graph' && <GraphExplorer alert={data.alert_id} caseId={id}/>}
           {tab === 'Regulations' && <Regulations caseId={id} cutoff={data.cutoff}/>}
           {tab === 'Evidence' && <EvidenceList facts={data.evidence.map(item=>item.fact)} caseId={id}/>}
-          {tab === 'Timeline' && <Panel title="Investigation timeline"><AuditEvents items={events}/></Panel>}
+          {tab === 'Hypotheses' && <HypothesisAssessments id={id} facts={data.evidence.map(item=>item.fact)} inspect={setInspectedFact}
+            assessmentSequence={events.findLast(item => item.kind === 'agent.finished' && item.payload.agent === 'verify')?.seq}/>}
+          {tab === 'Related Cases' && <RelatedCases id={id}/>}
+          {tab === 'Timeline' && <><Panel title="Investigation timeline"><AuditEvents items={events}/></Panel>
+            <ReplayControls id={id} cutoff={data.cutoff}/></>}
+          {inspectedFact && <Drawer title="Evidence source" close={() => setInspectedFact(undefined)}>
+            <FactItem fact={inspectedFact} caseId={id}/>
+          </Drawer>}
           {tab === 'Assistant' && <Assistant id={id}/>}
         </div>
         <aside className="workspace-side"><Panel title="Agent execution" action={active && <span className="live-label"><i/>Live</span>}><StageList events={events} status={data.status}/></Panel>
@@ -146,11 +192,15 @@ function FactItem({ fact, caseId }: { fact: Fact; caseId: string }) {
   const [verification,setVerification] = useState<ToolResult>()
   const [error,setError] = useState('')
   const [busy,setBusy] = useState(false)
-  async function verify() { setBusy(true);setError('');try {setVerification(await api(`/investigations/${caseId}/evidence/${encodeURIComponent(fact.id)}/verify`,{}))} catch(err){setError((err as Error).message)} finally{setBusy(false)} }
-  const status = verification ? str(verification.data?.verification_status || verification.status) : 'verified'
+  async function verify() { setBusy(true);setError('');try {setVerification(await api(`/investigations/${caseId}/evidence/${encodeURIComponent(fact.id)}/verify`,{}));history.reload()} catch(err){setError((err as Error).message)} finally{setBusy(false)} }
+  const history = useData<{seq: number; created_at: string; payload: {result?: ToolResult}}[]>(
+    `/investigations/${caseId}/evidence/${encodeURIComponent(fact.id)}/verification-history`)
+  const latest = verification || history.data?.[0]?.payload.result
+  const status = latest ? str(latest.data?.verification_status || latest.status) : 'verified'
   const citation = fact.verification_arguments.claim_type === 'regulatory_citation' ? record(fact.value) : null
   return <article className="fact"><div className="fact-heading"><Fingerprint size={19}/><h3>{fact.description}</h3><Badge value={status}/></div>
-    {citation ? <div className="citation-links"><span>Article {str(citation.article_number)} · PDF {str(citation.pdf_pages)}</span><a className="text-link" target="_blank" rel="noreferrer" href={str(citation.source_url)}>{t('Official source')}</a></div>
+    {citation ? <div className="citation-links"><span>{fact.id} · Article {str(citation.article_number)} · PDF {str(citation.pdf_pages)}</span><a className="text-link" target="_blank" rel="noreferrer" href={str(citation.source_url)}>{t('Official source')}</a>
+      {str(record(latest?.data?.retrieved_value).text)&&<p className="passage"><strong>Original retrieved passage:</strong> {str(record(latest?.data?.retrieved_value).text)}</p>}</div>
       : <p className="fact-value">{typeof fact.value === 'object' ? JSON.stringify(fact.value) :
         typeof fact.value === 'number' && fact.description.toLowerCase().includes('centimes') ? money(fact.value) : str(fact.value)}</p>}
     <div className="reference-list">{fact.references.map(ref=><span key={ref.record_id}><small>{label(ref.source_type)}</small>{ref.record_id}</span>)}</div>
@@ -158,7 +208,13 @@ function FactItem({ fact, caseId }: { fact: Fact; caseId: string }) {
     <details><summary>Verification and calculation details</summary><Detail data={fact.verification_arguments}/>{fact.provenance && <Detail data={fact.provenance}/>}</details>
     <button className="button secondary" onClick={verify} disabled={busy}><RotateCcw size={15}/>{busy?'Verifying…':t('Verify again')}</button>
     <Load error={error || verification?.error?.message}/>
-    {verification?.data && <Detail data={verification.data} fields={['verification_status','method','retrieved_value','contradictions','missing_references']}/>}
+    {latest?.data && <Detail data={latest.data} fields={['verification_status','method','claimed_value','retrieved_value','contradictions','missing_references']}/>}
+    <details><summary>Verification history</summary><Load {...history} retry={history.reload}/>
+      {history.data?.filter(entry => entry.payload.result).map(entry => <div key={entry.seq}>
+        <time dateTime={entry.created_at}>{new Date(entry.created_at).toLocaleString()}</time>
+        <Detail data={entry.payload.result?.data || { status: entry.payload.result?.status || '' }}/>
+      </div>)}
+    </details>
   </article>
 }
 
@@ -227,6 +283,8 @@ export function ReportWorkspace({caseId, embedded = false, onChange}: {caseId?: 
   const [busy,setBusy] = useState(false)
   const current = report.data?.items[0]
   const selected = report.data?.items.find(item=>item.version===version) ?? current
+  const language = selected?.language || String(record(report.data?.case.summary.draft?.analysis).language || 'en')
+  const reportAnalysis = record(selected?.analysis || report.data?.case.summary.draft?.analysis)
   const editable = !!current && current.version === selected?.version && ['awaiting_review','changes_requested'].includes(report.data?.case.status ?? '')
   async function save(e:FormEvent) {
     e.preventDefault()
@@ -250,7 +308,14 @@ export function ReportWorkspace({caseId, embedded = false, onChange}: {caseId?: 
     try {await api(`/investigations/${id}/review`,{version:current.version,disposition:action,notes});setNotes('');setVersion(undefined);report.reload();onChange?.()}
     catch(err){setError((err as Error).message)}finally{setBusy(false)}
   }
+  async function changeLanguage(value: string) {
+    setBusy(true);setError('')
+    try { await api(`/reports/${id}/language`, {language:value});setVersion(undefined);report.reload();onChange?.() }
+    catch(err){setError((err as Error).message)}finally{setBusy(false)}
+  }
   const reportActions = selected && <div className="heading-actions">
+    <label>{t('Report language')}<select aria-label={t('Report language')} value={language} disabled={busy || !editable}
+      onChange={event=>void changeLanguage(event.target.value)}><option value="en">English</option><option value="fr">Français</option></select></label>
     <button className="button secondary" onClick={()=>setPreview(true)}>Preview PDF</button>
     <a className="button primary" href={url(`/reports/${id}/pdf?version=${selected.version}`)}><Download size={17}/>{t('Export PDF')}</a>
     {embedded && <Link className="button secondary" to={`/reports/${id}`}>Open report editor <ArrowRight size={14}/></Link>}
@@ -265,7 +330,22 @@ export function ReportWorkspace({caseId, embedded = false, onChange}: {caseId?: 
     {selected&&<div className="report-grid"><div>
       <Panel title={selected.title} action={<Badge value={selected.review?.disposition==='reviewed'?'reviewed':'draft'}/>}>
         <div className="report-meta"><Link className="text-link" to={`/investigations/${id}`}>{t('Open workspace')} <ArrowRight size={14}/></Link><span>v{selected.version} · {date(selected.created_at,true)}</span></div>
+        {reportAnalysis.translation_error&&<Panel><p role="alert">Regulatory translation unavailable ({str(reportAnalysis.translation_error)}). The original source remains accessible in Evidence Center; this report does not present it as English.</p></Panel>}
         <h3>Alert summary</h3><Detail data={record(report.data?.case.summary.alert)} fields={['alert_id','alert_type','priority','trigger_reason','customer_id','account_id']}/>
+        {rows(reportAnalysis.summary).map((entry,index)=><p className="passage" key={`summary-${index}`}>{str(entry)}</p>)}
+        {(['profile','financial','relationships','conclusion','next_steps'] as const).map(section=>{
+          const values=rows(reportAnalysis[section])
+          return values.length ? <section key={section}><h3>{({profile:'Customer profile',financial:'Verified financial findings',relationships:'Financial relationships',conclusion:'Investigation conclusion',next_steps:'Recommended next steps'})[section]}</h3>
+            <TextValues values={values}/></section> : null
+        })}
+        {rows(reportAnalysis.hypotheses).map((item,index)=>{const hypothesis=record(item);return <section key={`hypothesis-${index}`}><h3>Alternative hypothesis</h3>
+          <p><strong>{label(str(hypothesis.hypothesis))}</strong> · {str(hypothesis.rationale)}</p>
+          <p>Supporting evidence: {str(hypothesis.support)} · Contradicting evidence: {str(hypothesis.contradiction)} · Missing information: {str(hypothesis.missing)}</p>
+        </section>})}
+        {Object.values(record(reportAnalysis.citations)).map((entry,index)=>{const citation=record(entry);return <section key={`citation-${index}`}><h3>Regulatory reference</h3>
+          <p className="passage">{str(citation.translated_document_title)} · {str(citation.translated_text)}</p>
+          {citation.translated_text&&<small>{language==='en'?'Unofficial English translation':'Traduction française non officielle'} · Original remains available in Evidence Center.</small>}
+        </section>})}
         <h3>{t('Analyst observations')}</h3><p className="passage">{selected.observations||'No analyst observations recorded.'}</p>
         {Object.entries(selected.sections || {}).filter(([,value])=>value.trim()).map(([key,value])=><div key={key}>
           <h3>{reportSections[key as keyof typeof reportSections]} · Analyst amendment</h3><Badge value="unverified"/><p className="passage">{value}</p>
