@@ -28,6 +28,11 @@ logger = logging.getLogger(__name__)
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or get_settings()
+    if os.getenv("VERCEL") == "1":
+        # The frontend is deployed as a separate Vercel project and proxies /api here.
+        settings = settings.model_copy(update={
+            "cors_origins": sorted(set(settings.cors_origins) | {"https://frontend-pied-three-95.vercel.app"})
+        })
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
