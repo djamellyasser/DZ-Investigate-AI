@@ -1,0 +1,37 @@
+reporting_period: "2024"
+statistics:
+  - id: gie_tpe_2024
+    publisher: GIE Monétique
+    status: official_primary
+    url: https://giemonetique.dz/uploads/2024/ACTIVIT%C3%89_PAIEMENT_SUR_TPE.pdf#page=1
+    definition: Annual TPE payments included in the published activity series
+    transactions: 5579708
+    total_dzd: "44563958073.88"
+    model_use: Mean rounded to 8000 DZD; in-store route volume context
+  - id: gie_internet_2024
+    publisher: GIE Monétique
+    status: official_primary
+    url: https://giemonetique.dz/uploads/2024/ACTIVIT%C3%89_PAIEMENT_SUR_INTERNET.pdf#page=1
+    definition: Annual internet payments included in the published activity series
+    transactions: 19594482
+    total_dzd: "51945560351.45"
+    mean_dzd: "2651.03"
+    model_use: Mean rounded to 2651 DZD; internet route given more weight than TPE
+  - id: ba_atm_2024
+    publisher: Banque d'Algérie
+    status: official_primary
+    url: https://www.bank-of-algeria.dz/stoodroa/2025/09/Rapport-2024-fr.pdf#page=82
+    definition: Table V.16 ATM withdrawals in the reported card series, including Algérie Poste
+    transactions_millions: "51.821"
+    total_dzd_billions: "694.287"
+    share_of_reported_card_operations_percent: "82.76"
+    model_use: Mean rounded to 13400 DZD; ATM is the largest discretionary route weight
+  - id: unctad_gie_mobile_2024
+    publisher: UNCTAD, citing GIE Monétique
+    status: official_secondary
+    url: https://unctad.org/system/files/official-document/dtlecde2025d3_en.pdf#page=53
+    primary_series_url: https://giemonetique.dz/activite-paiement-par-mobile/
+    definition: Rounded aggregate mobile activity reported in Figure 13 and its discussion
+    approximate_transactions_millions: "58.5"
+    approximate_total_dzd_billions: "43.6"
+    model_use: Approximate mean rounded to 750 DZD for mobile. Separate QR weight and amount are assumptions.

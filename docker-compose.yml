@@ -1,0 +1,78 @@
+services:
+  database:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-dz_investigate}
+      POSTGRES_USER: ${POSTGRES_USER:-investigator}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Copy .env.example to .env and set POSTGRES_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+    networks: [development]
+  backend:
+    build: ./backend
+    env_file: ${DZ_ENV_FILE:-.env}
+    environment:
+      POSTGRES_HOST: database
+      POSTGRES_PORT: 5432
+      BACKEND_HOST: 0.0.0.0
+      BACKEND_PORT: 8000
+      WATCHFILES_FORCE_POLLING: "true"
+      DZ_REGULATORY_DENSE: ${DZ_REGULATORY_DENSE:-1}
+      HF_HOME: /home/app/.cache/huggingface
+    working_dir: /workspace/backend
+    volumes:
+      - ./backend:/workspace/backend:ro
+      - ./configs:/workspace/configs:ro
+      - ./data/synthetic:/workspace/data/synthetic:ro
+      - ./data/enriched:/workspace/data/enriched:ro
+      - ./data/regulatory/raw:/workspace/data/regulatory/raw:ro
+      - ./data/regulatory/manifests:/workspace/data/regulatory/manifests:ro
+      - huggingface_cache:/home/app/.cache/huggingface
+      - ./data/regulatory/reports/benchmark.json:/workspace/data/regulatory/reports/benchmark.json:ro
+      - ./data/reports/summary.json:/workspace/data/reports/summary.json:ro
+      - ./data/reports/phase5/benchmark.json:/workspace/data/reports/phase5/benchmark.json:ro
+      - ./docs:/workspace/docs:ro
+      - ./scripts:/workspace/scripts:ro
+    ports:
+      - "127.0.0.1:${BACKEND_PORT:-8000}:8000"
+    depends_on:
+      database:
+        condition: service_healthy
+    command: ["sh", "-c", "alembic upgrade head && PYTHONPATH=. python ../scripts/bootstrap_portal.py && exec python -m uvicorn app.main:app --host 0.0.0.0 --port 8000"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/api/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [development]
+  frontend:
+    build: ./frontend
+    environment:
+      VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:8000}
+      VITE_USE_POLLING: "true"
+      VITE_DZ_TEAM: ${DZ_PUBLIC_TEAM:-[]}
+    volumes:
+      - ./frontend/src:/app/src:ro
+      - ./frontend/index.html:/app/index.html:ro
+      - ./frontend/vite.config.ts:/app/vite.config.ts:ro
+    ports:
+      - "127.0.0.1:${FRONTEND_PORT:-5173}:5173"
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5173/').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [development]
+networks:
+  development:
+volumes:
+  postgres_data:
+  huggingface_cache:

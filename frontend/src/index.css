@@ -1,0 +1,16 @@
+@import "tailwindcss";
+@import "./portal/design.css";
+
+@theme {
+  --color-background: #fff;
+  --color-foreground: #111827;
+  --color-primary: #8B1538;
+  --color-primary-foreground: #fff;
+  --color-border: #e2e8f0;
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+}
+
+body {
+  @apply bg-[#f8fafc] font-sans text-foreground antialiased;
+}
+

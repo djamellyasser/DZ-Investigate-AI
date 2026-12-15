@@ -1,0 +1,115 @@
+dataset_name: DZ-BankSim
+country: Algeria
+currency: DZD
+random_seed: 42
+customers: 1000
+accounts: 1500
+banks: 10
+merchants: 200
+transactions: 100000
+history_months: 6
+history_start: 2025-01-01
+
+# All segment parameters are simulation assumptions. Income ranges below are whole DZD.
+segments:
+  employee:
+    weight: 38
+    occupation: Salaried employment
+    employment_status: employed
+    income_source: salary
+    income_dzd: [35000, 115000]
+    ages: [21, 64]
+    activity: 1.15
+  self_employed:
+    weight: 15
+    occupation: Independent services
+    employment_status: self-employed
+    income_source: client receipts
+    income_dzd: [40000, 150000]
+    ages: [23, 68]
+    activity: 1.15
+    business: true
+  merchant:
+    weight: 12
+    occupation: Retail trade
+    employment_status: self-employed
+    income_source: sales receipts
+    income_dzd: [65000, 210000]
+    ages: [23, 68]
+    activity: 1.30
+    business: true
+  sme:
+    weight: 8
+    occupation: Small enterprise operator
+    employment_status: business owner
+    income_source: business turnover
+    income_dzd: [110000, 440000]
+    ages: [25, 67]
+    activity: 1.55
+    business: true
+  student:
+    weight: 10
+    occupation: Student
+    employment_status: studying
+    income_source: stipend and household support
+    income_dzd: [8000, 30000]
+    ages: [18, 28]
+    activity: 0.65
+  retiree:
+    weight: 13
+    occupation: Retired
+    employment_status: retired
+    income_source: pension
+    income_dzd: [20000, 75000]
+    ages: [58, 85]
+    activity: 0.70
+  individual:
+    weight: 4
+    occupation: Household activities
+    employment_status: outside formal employment
+    income_source: household support
+    income_dzd: [14000, 55000]
+    ages: [19, 75]
+    activity: 0.8
+
+arabic_name_probability: 0.35
+opening_balance_income_months: [0.5, 2.5]
+opening_balance_floor_dzd: 500
+monthly_variation: 0.12
+seasonal_spending: {3: 1.19, 4: 1.08, 6: 1.10, 9: 1.17, 12: 1.10}
+failed_probability: 0.012
+rejected_probability: 0.008
+
+# Starting-point weights, not national shares. Eligibility and financial behavior alter the output.
+route_weights: {transfer: 13, mobile: 7, tpe: 16, internet: 18, qr: 5, atm: 29, cash: 8, bill: 4}
+# Whole DZD. ATM, TPE, Internet and mobile use rounded aggregate-derived anchors.
+amount_anchors_dzd: {transfer: 4500, mobile: 750, tpe: 8000, internet: 2651, qr: 1900, atm: 13400, cash: 10000, bill: 2700}
+# Category mix and relative discretionary purchase size are simulation assumptions.
+merchant_category_weights:
+  Supermarkets: 20
+  Restaurants: 16
+  Pharmacies: 9
+  Electronics: 7
+  Transportation: 8
+  Telecommunications: 7
+  Clothing: 10
+  Construction: 4
+  Online commerce: 11
+  Utility services: 8
+merchant_spend_factors:
+  Supermarkets: 0.8
+  Restaurants: 0.52
+  Pharmacies: 0.65
+  Electronics: 1.85
+  Transportation: 0.64
+  Telecommunications: 0.47
+  Clothing: 0.9
+  Construction: 2.3
+  Online commerce: 1.15
+  Utility services: 0.8
+scenarios:
+  normal: 10
+  legitimate_unusual: 10
+  potentially_suspicious: 10
+  incomplete_information: 10
+  contradictory_information: 10

@@ -1,0 +1,7 @@
+# Demonstration documents
+
+The release uses generic ReportLab pages. Every page displays **DOCUMENT FICTIF — DONNÉES SYNTHÉTIQUES — NON VALABLE**. The templates have no official styling, seals, signatures, payment numbers, valid national identity numbers, or real RIB identifiers. French PDF samples use standard PDF fonts. The simulated registry adds Arabic text for Arabic-script Phase 1 profiles where appropriate. The French PDF sample is an illustration of that record rather than a verbatim Arabic rendering.
+
+Set `documents.target_records`, `documents.status_weights`, `documents.generate_pdf_samples`, and `documents.pdf_sample_count` in the enrichment config. Samples are drawn only from submitted documents and cap at the number eligible. Each sample path is relative to the enrichment directory. Missing records have no payload, content hash, or PDF. A content hash commits to the exact UTF-8 canonical JSON representation of the text and serialized metadata string. File hashes commit to the PDF bytes. ReportLab invariant mode stabilizes the PDF metadata in the pinned environment.
+
+Status is an as-of projection. Requested material is missing until submitted. Verification outcomes are available only on the verification date. Expiration is applied relative to the investigation date. The validator independently checks document metadata, transaction and account ownership, content hashes, PDF file hashes, and the watermark on every PDF page.

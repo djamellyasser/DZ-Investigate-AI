@@ -1,0 +1,20 @@
+engine: {version: "1.0.0", timezone: Africa/Algiers, random_seed: 42}
+monitoring:
+  observation_start: 2025-06-01
+  observation_end_exclusive: 2025-07-01
+  observation_days: 5
+  baseline_days: 151
+  min_baseline_days: 28
+output: {target_alert_count: 100, deduplication_enabled: true, rule_coverage_first: true}
+# All monetary values below are centimes. Ratios and shares use basis points.
+rules:
+  R01: {enabled: true, min_samples: 18, min_amount_centimes: 3400000, ratio_bps: 18500, mad_multiplier: 6, percentile: 95, method: mad, priority: MEDIUM}
+  R02: {enabled: true, min_samples: 12, min_observed: 9, ratio_bps: 28000, priority: MEDIUM}
+  R03: {enabled: true, min_samples: 12, min_observed: 1, min_amount_centimes: 8000000, ratio_bps: 33500, min_distinct_months: 2, priority: MEDIUM}
+  R04: {enabled: true, min_samples: 15, min_observed: 2, min_amount_centimes: 1600000, share_bps: 6500, priority: LOW}
+  R05: {enabled: true, min_samples: 16, min_observed: 2, min_amount_centimes: 2700000, ratio_bps: 27500, share_bps: 6500, rapid_hours: 36, priority: MEDIUM}
+  R06: {enabled: true, min_samples: 18, min_observed: 5, share_bps: 5500, priority: LOW}
+  R07: {enabled: true, min_samples: 12, min_observed: 3, ratio_bps: 19000, share_bps: 3800, critical_count: 16, priority: MEDIUM}
+  R08: {enabled: true, min_samples: 12, min_observed: 5, ratio_bps: 28000, priority: LOW}
+  R09: {enabled: true, min_samples: 0, min_observed: 1, priority: HIGH}
+  R10: {enabled: true, min_samples: 18, min_observed: 5, min_amount_centimes: 3800000, ratio_bps: 29500, priority: MEDIUM}

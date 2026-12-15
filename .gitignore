@@ -1,0 +1,53 @@
+# Local environment
+.env
+.env.*
+!.env.example
+.venv/
+
+# Python and notebooks
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+
+# Frontend dependencies
+node_modules/
+
+# Local source data
+/data/raw/*
+!/data/raw/.gitkeep
+/data/processed/*
+!/data/processed/.gitkeep
+
+/data/synthetic/*
+!/data/synthetic/.gitkeep
+/data/regulatory/*
+!/data/regulatory/.gitkeep
+venv/
+dist/
+build/
+.coverage
+htmlcov/
+*.tsbuildinfo
+*.log
+*.tmp
+*.swp
+.DS_Store
+.idea/
+.vscode/
+/compose.local.yml
+
+# Reproducible DZ-BankSim artifacts and tracked reference registry
+!/data/raw/reference_statistics/
+/data/raw/reference_statistics/*
+!/data/raw/reference_statistics/source_registry.yaml
+/data/reports/
+/evaluation/ground_truth/*.parquet
+
+# Reproducible Phase 2 artifacts
+/data/enriched/
+/evaluation/enriched_cases/*.parquet
+
+/backend/.regulatory-cache/

@@ -1,0 +1,3 @@
+-r requirements-investigation.txt
+-r requirements-enrichment.txt
+-r requirements-regulatory.txt

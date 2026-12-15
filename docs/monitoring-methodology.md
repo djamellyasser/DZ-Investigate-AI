@@ -1,0 +1,11 @@
+# Monitoring methodology
+
+The default observation period is June 1 through June 30, 2025 in Africa/Algiers. Six five-day windows are left-closed and right-open. Each earlier baseline ends at the observation start and is clipped by configured history, imported ledger coverage and account opening. In-window elapsed days normalize counts and flows. The source spans six months, so no annual seasonality comparison is available.
+
+The reader fetches movements once through the configured monitoring cutoff, builds account and customer indexes, and slices them at each window. A batch lookup obtains KYC and finance records at the last instant before each window ends. Complaint submissions use their local date and the engine reads no resolution fields. No future monthly snapshot or KYC verification is visible to rules. Date-only records retain date granularity.
+
+Account and customer summaries keep attempted, completed, failed and rejected counts. An own-account transfer counts once toward the same customer's activity and contributes zero to customer-level or account-level external monetary flows. Null senders distinguish externally funded credits, and explicit salary, income and business revenue types form recurring-income indicators. Recurrent income counts distinct calendar months. Counterparty counts are limited to visible account peers. Completed channel counts include successful own transfers. The feature extractor computes sorted nearest-rank percentiles, rounded-up median and MAD ties, and floored integer means and population standard deviations.
+
+The JSON report measures batched extraction, window feature and baseline computation, per-rule evaluation, complete engine execution, persistence, and retrieval using wall-clock monotonic timers. Measurements describe this local synthetic release. The analysis reruns an alternate threshold in a read-only transaction. Candidate counts measure coverage and workload, not precision, recall or verified fraud.
+
+The release has no calibrated fraud labels. Legitimate business variation, timing effects, and gaps in visible counterparties can trigger review. The engine emits a bounded demonstration batch; presentation selection is not a population estimate.

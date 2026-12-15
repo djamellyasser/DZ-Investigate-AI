@@ -1,0 +1,22 @@
+tools:
+  default_page_size: 50
+  max_page_size: 200
+  timeout_seconds: 10
+  max_aggregate_rows: 120000
+  max_window_days: 366
+  max_references: 200
+  max_accounts: 20
+graph:
+  default_hops: 1
+  max_hops: 2
+  max_nodes: 100
+  max_edges: 300
+security:
+  enforce_investigation_scope: true
+  require_historical_cutoff: true
+  allow_arbitrary_sql: false
+  allow_ledger_mutations: false
+  allow_evaluation_access: false
+persistence:
+  investigation_drafts_only: true
+  require_authorized_writer: true

@@ -1,0 +1,1052 @@
+[
+  {
+    "question_id": "held_out-001",
+    "query": "Identification et évaluation des risques",
+    "language": "fr",
+    "category": "general",
+    "authorized_cutoff": "2025-06-30",
+    "expected_document_ids": [
+      "dz-24-03"
+    ],
+    "expected_article_ids": [
+      "dz-24-03:4"
+    ],
+    "relevance_annotations": {
+      "dz-24-03:4": 1
+    },
+    "answerability": "answerable",
+    "annotation_provenance": "Provisional mapping from official Gazette 58 of 2024 and 28 of 2025, or edition dates. Article keys identify a provision across editions. No independent reviewer."
+  },
+  {
+    "question_id": "held_out-002",
+    "query": "تحديد وتقييم المخاطر",
+    "language": "ar",
+    "category": "general",
+    "authorized_cutoff": "2025-06-30",
+    "expected_document_ids": [
+      "dz-24-03"
+    ],
+    "expected_article_ids": [
+      "dz-24-03:4"
+    ],
+    "relevance_annotations": {
+      "dz-24-03:4": 1
+    },
+    "answerability": "answerable",
+    "annotation_provenance": "Provisional mapping from official Gazette 58 of 2024 and 28 of 2025, or edition dates. Article keys identify a provision across editions. No independent reviewer."
+  },
+  {
+    "question_id": "held_out-003",
+    "query": "Politiques et contrôles pour gérer les risques",
+    "language": "fr",
+    "category": "general",
+    "authorized_cutoff": "2025-06-30",
+    "expected_document_ids": [
+      "dz-24-03"
+    ],
+    "expected_article_ids": [
+      "dz-24-03:6"
+    ],
+    "relevance_annotations": {
+      "dz-24-03:6": 1
+    },
+    "answerability": "answerable",
+    "annotation_provenance": "Provisional mapping from official Gazette 58 of 2024 and 28 of 2025, or edition dates. Article keys identify a provision across editions. No independent reviewer."
+  },
+  {
+    "question_id": "held_out-004",
+    "query": "سياسات وإجراءات لإدارة المخاطر",
+    "language": "ar",
+    "category": "general",
+    "authorized_cutoff": "2025-06-30",
+    "expected_document_ids": [
+      "dz-24-03"
+    ],
+    "expected_article_ids": [
+      "dz-24-03:6"
+    ],
+    "relevance_annotations": {
+      "dz-24-03:6": 1
+    },
+    "answerability": "answerable",
+    "annotation_provenance": "Provisional mapping from official Gazette 58 of 2024 and 28 of 2025, or edition dates. Article keys identify a provision across editions. No independent reviewer."
+  },
+  {
+    "question_id": "held_out-005",
+    "query": "Article 6 du règlement n° 24-03",
+    "language": "fr",
+    "category": "exact",
+    "authorized_cutoff": "2025-06-30",
+    "expected_document_ids": [
+      "dz-24-03"
+    ],
+    "expected_article_ids": [
+      "dz-24-03:6"
+    ],
+    "relevance_annotations": {
+      "dz-24-03:6": 1
+    },
+    "answerability": "answerable",
+    "annotation_provenance": "Provisional mapping from official Gazette 58 of 2024 and 28 of 2025, or edition dates. Article keys identify a provision across editions. No independent reviewer."
+  },
+  {
+    "question_id": "held_out-006",
+    "query": "المادة 6 من النظام 24-03",
+    "language": "ar",
+    "category": "exact",
+    "authorized_cutoff": "2025-06-30",
+    "expected_document_ids": [
+      "dz-24-03"
+    ],
+    "expected_article_ids": [
+      "dz-24-03:6"
+    ],
+    "relevance_annotations": {
+      "dz-24-03:6": 1
+    },
+    "answerability": "answerable",
+    "annotation_provenance": "Provisional mapping from official Gazette 58 of 2024 and 28 of 2025, or edition dates. Article keys identify a provision across editions. No independent reviewer."
+  },
+  {
+    "question_id": "held_out-007",
+    "query": "Vérification identité avant la relation d’affaires",
+    "language": "fr",
+    "category": "general",
+    "authorized_cutoff": "2025-06-30",
+    "expected_document_ids": [
+      "dz-24-03"
+    ],
+    "expected_article_ids": [
+      "dz-24-03:10"
+    ],
+    "relevance_annotations": {
+      "dz-24-03:10": 1
+    },
+    "answerability": "answerable",
+    "annotation_provenance": "Provisional mapping from official Gazette 58 of 2024 and 28 of 2025, or edition dates. Article keys identify a provision across editions. No independent reviewer."
+  },
+  {
+    "question_id": "held_out-008",
+    "query": "التحقق من هوية الزبون قبل علاقة الأعمال",
+    "language": "ar",
+    "category": "general",
+    "authorized_cutoff": "2025-06-30",
+    "expected_document_ids": [
+      "dz-24-03"
+    ],
+    "expected_article_ids": [
+      "dz-24-03:10"
+    ],
+    "relevance_annotations": {
+      "dz-24-03:10": 1
+    },
+    "answerability": "answerable",
+    "annotation_provenance": "Provisional mapping from official Gazette 58 of 2024 and 28 of 2025, or edition dates. Article keys identify a provision across editions. No independent reviewer."
+  },
+  {
+    "question_id": "held_out-009",
+    "query": "Article 10 du règlement n° 24-03",
+    "language": "fr",
+    "category": "exact",
+    "authorized_cutoff": "2025-06-30",
+    "expected_document_ids": [
+      "dz-24-03"
+    ],
+    "expected_article_ids": [
+      "dz-24-03:10"
+    ],
+    "relevance_annotations": {
+      "dz-24-03:10": 1
+    },
+    "answerability": "answerable",
+    "annotation_provenance": "Provisional mapping from official Gazette 58 of 2024 and 28 of 2025, or edition dates. Article keys identify a provision across editions. No independent reviewer."
+  },
+  {
+    "question_id": "held_out-010",
+    "query": "المادة 10 من النظام 24-03",
+    "language": "ar",
+    "category": "exact",
+    "authorized_cutoff": "2025-06-30",
+    "expected_document_ids": [
+      "dz-24-03"
+    ],
+    "expected_article_ids": [
+      "dz-24-03:10"
+    ],
+    "relevance_annotations": {
+      "dz-24-03:10": 1
+    },
+    "answerability": "answerable",
+    "annotation_provenance": "Provisional mapping from official Gazette 58 of 2024 and 28 of 2025, or edition dates. Article keys identify a provision across editions. No independent reviewer."
+  },
+  {
+    "question_id": "held_out-011",
+    "query": "Documents officiels pour vérifier identité et photographie",
+    "language": "fr",
+    "category": "general",
+    "authorized_cutoff": "2025-06-30",
+    "expected_document_ids": [
+      "dz-24-03"
+    ],
+    "expected_article_ids": [
+      "dz-24-03:13"
+    ],
+    "relevance_annotations": {
+      "dz-24-03:13": 1
+    },
+    "answerability": "answerable",
+    "annotation_provenance": "Provisional mapping from official Gazette 58 of 2024 and 28 of 2025, or edition dates. Article keys identify a provision across editions. No independent reviewer."
+  },
+  {
+    "question_id": "held_out-012",
+    "query": "وثائق رسمية وصورة للتحقق من الهوية",
+    "language": "ar",
+    "category": "general",
+    "authorized_cutoff": "2025-06-30",
+    "expected_document_ids": [
+      "dz-24-03"
+    ],
+    "expected_article_ids": [
+      "dz-24-03:13"
+    ],
+    "relevance_annotations": {
+      "dz-24-03:13": 1
+    },
+    "answerability": "answerable",
+    "annotation_provenance": "Provisional mapping from official Gazette 58 of 2024 and 28 of 2025, or edition dates. Article keys identify a provision across editions. No independent reviewer."
+  },
+  {
+    "question_id": "held_out-013",
+    "query": "Vigilance constante durant la relation d’affaires",
+    "language": "fr",
+    "category": "general",
+    "authorized_cutoff": "2025-06-30",
+    "expected_document_ids": [
+      "dz-24-03"
+    ],
+    "expected_article_ids": [
+      "dz-24-03:15"
+    ],
+    "relevance_annotations": {
+      "dz-24-03:15": 1
+    },
+    "answerability": "answerable",
+    "annotation_provenance": "Provisional mapping from official Gazette 58 of 2024 and 28 of 2025, or edition dates. Article keys identify a provision across editions. No independent reviewer."
+  },
+  {
+    "question_id": "held_out-014",
+    "query": "يقظة مستمرة أثناء علاقة الأعمال",
+    "language": "ar",
+    "category": "general",
+    "authorized_cutoff": "2025-06-30",
+    "expected_document_ids": [
+      "dz-24-03"
+    ],
+    "expected_article_ids": [
+      "dz-24-03:15"
+    ],
+    "relevance_annotations": {
+      "dz-24-03:15": 1
+    },
+    "answerability": "answerable",
+    "annotation_provenance": "Provisional mapping from official Gazette 58 of 2024 and 28 of 2025, or edition dates. Article keys identify a provision across editions. No independent reviewer."
+  },
+  {
+    "question_id": "held_out-015",
+    "query": "Collecter et mettre à jour les données client",
+    "language": "fr",
+    "category": "general",
+    "authorized_cutoff": "2025-06-30",
+    "expected_document_ids": [
+      "dz-24-03"
+    ],
+    "expected_article_ids": [
+      "dz-24-03:16"
+    ],
+    "relevance_annotations": {
+      "dz-24-03:16": 1
+    },
+    "answerability": "answerable",
+    "annotation_provenance": "Provisional mapping from official Gazette 58 of 2024 and 28 of 2025, or edition dates. Article keys identify a provision across editions. No independent reviewer."
+  },
+  {
+    "question_id": "held_out-016",
+    "query": "جمع وتحديث معلومات الزبائن",
+    "language": "ar",
+    "category": "general",
+    "authorized_cutoff": "2025-06-30",
+    "expected_document_ids": [
+      "dz-24-03"
+    ],
+    "expected_article_ids": [
+      "dz-24-03:16"
+    ],
+    "relevance_annotations": {
+      "dz-24-03:16": 1
+    },
+    "answerability": "answerable",
+    "annotation_provenance": "Provisional mapping from official Gazette 58 of 2024 and 28 of 2025, or edition dates. Article keys identify a provision across editions. No independent reviewer."
+  },
+  {
+    "question_id": "held_out-017",
+    "query": "Article 16 du règlement n° 24-03",
+    "language": "fr",
+    "category": "exact",
+    "authorized_cutoff": "2025-06-30",
+    "expected_document_ids": [
+      "dz-24-03"
+    ],
+    "expected_article_ids": [
+      "dz-24-03:16"
+    ],
+    "relevance_annotations": {
+      "dz-24-03:16": 1
+    },
+    "answerability": "answerable",
+    "annotation_provenance": "Provisional mapping from official Gazette 58 of 2024 and 28 of 2025, or edition dates. Article keys identify a provision across editions. No independent reviewer."
+  },
+  {
+    "question_id": "held_out-018",
+    "query": "المادة 16 من النظام 24-03",
+    "language": "ar",
+    "category": "exact",
+    "authorized_cutoff": "2025-06-30",
+    "expected_document_ids": [
+      "dz-24-03"
+    ],
+    "expected_article_ids": [
+      "dz-24-03:16"
+    ],
+    "relevance_annotations": {
+      "dz-24-03:16": 1
+    },
+    "answerability": "answerable",
+    "annotation_provenance": "Provisional mapping from official Gazette 58 of 2024 and 28 of 2025, or edition dates. Article keys identify a provision across editions. No independent reviewer."
+  },
+  {
+    "question_id": "held_out-019",
+    "query": "Vigilance simplifiée pour un risque plus faible",
+    "language": "fr",
+    "category": "general",
+    "authorized_cutoff": "2025-06-30",
+    "expected_document_ids": [
+      "dz-24-03"
+    ],
+    "expected_article_ids": [
+      "dz-24-03:18"
+    ],
+    "relevance_annotations": {
+      "dz-24-03:18": 1
+    },
+    "answerability": "answerable",
+    "annotation_provenance": "Provisional mapping from official Gazette 58 of 2024 and 28 of 2025, or edition dates. Article keys identify a provision across editions. No independent reviewer."
+  },
+  {
+    "question_id": "held_out-020",
+    "query": "تدابير اليقظة المبسطة في حالة مخاطر منخفضة",
+    "language": "ar",
+    "category": "general",
+    "authorized_cutoff": "2025-06-30",
+    "expected_document_ids": [
+      "dz-24-03"
+    ],
+    "expected_article_ids": [
+      "dz-24-03:18"
+    ],
+    "relevance_annotations": {
+      "dz-24-03:18": 1
+    },
+    "answerability": "answerable",
+    "annotation_provenance": "Provisional mapping from official Gazette 58 of 2024 and 28 of 2025, or edition dates. Article keys identify a provision across editions. No independent reviewer."
+  },
+  {
+    "question_id": "held_out-021",
+    "query": "Article 18 du règlement n° 24-03",
+    "language": "fr",
+    "category": "exact",
+    "authorized_cutoff": "2025-06-30",
+    "expected_document_ids": [
+      "dz-24-03"
+    ],
+    "expected_article_ids": [
+      "dz-24-03:18"
+    ],
+    "relevance_annotations": {
+      "dz-24-03:18": 1
+    },
+    "answerability": "answerable",
+    "annotation_provenance": "Provisional mapping from official Gazette 58 of 2024 and 28 of 2025, or edition dates. Article keys identify a provision across editions. No independent reviewer."
+  },
+  {
+    "question_id": "held_out-022",
+    "query": "المادة 18 من النظام 24-03",
+    "language": "ar",
+    "category": "exact",
+    "authorized_cutoff": "2025-06-30",
+    "expected_document_ids": [
+      "dz-24-03"
+    ],
+    "expected_article_ids": [
+      "dz-24-03:18"
+    ],
+    "relevance_annotations": {
+      "dz-24-03:18": 1
+    },
+    "answerability": "answerable",
+    "annotation_provenance": "Provisional mapping from official Gazette 58 of 2024 and 28 of 2025, or edition dates. Article keys identify a provision across editions. No independent reviewer."
+  },
+  {
+    "question_id": "held_out-023",
+    "query": "Conservation des documents destinés aux autorités compétentes",
+    "language": "fr",
+    "category": "general",
+    "authorized_cutoff": "2025-06-30",
+    "expected_document_ids": [
+      "dz-24-03"
+    ],
+    "expected_article_ids": [
+      "dz-24-03:21"
+    ],
+    "relevance_annotations": {
+      "dz-24-03:21": 1
+    },
+    "answerability": "answerable",
+    "annotation_provenance": "Provisional mapping from official Gazette 58 of 2024 and 28 of 2025, or edition dates. Article keys identify a provision across editions. No independent reviewer."
+  },
+  {
+    "question_id": "held_out-024",
+    "query": "حفظ الوثائق للسلطات المختصة",
+    "language": "ar",
+    "category": "general",
+    "authorized_cutoff": "2025-06-30",
+    "expected_document_ids": [
+      "dz-24-03"
+    ],
+    "expected_article_ids": [
+      "dz-24-03:21"
+    ],
+    "relevance_annotations": {
+      "dz-24-03:21": 1
+    },
+    "answerability": "answerable",
+    "annotation_provenance": "Provisional mapping from official Gazette 58 of 2024 and 28 of 2025, or edition dates. Article keys identify a provision across editions. No independent reviewer."
+  },
+  {
+    "question_id": "held_out-025",
+    "query": "Correspondance bancaire avec des banques fictives",
+    "language": "fr",
+    "category": "general",
+    "authorized_cutoff": "2025-06-30",
+    "expected_document_ids": [
+      "dz-24-03"
+    ],
+    "expected_article_ids": [
+      "dz-24-03:23"
+    ],
+    "relevance_annotations": {
+      "dz-24-03:23": 1
+    },
+    "answerability": "answerable",
+    "annotation_provenance": "Provisional mapping from official Gazette 58 of 2024 and 28 of 2025, or edition dates. Article keys identify a provision across editions. No independent reviewer."
+  },
+  {
+    "question_id": "held_out-026",
+    "query": "مراسلة البنوك الصورية",
+    "language": "ar",
+    "category": "general",
+    "authorized_cutoff": "2025-06-30",
+    "expected_document_ids": [
+      "dz-24-03"
+    ],
+    "expected_article_ids": [
+      "dz-24-03:23"
+    ],
+    "relevance_annotations": {
+      "dz-24-03:23": 1
+    },
+    "answerability": "answerable",
+    "annotation_provenance": "Provisional mapping from official Gazette 58 of 2024 and 28 of 2025, or edition dates. Article keys identify a provision across editions. No independent reviewer."
+  },
+  {
+    "question_id": "held_out-027",
+    "query": "Surveillance des transactions inhabituelles",
+    "language": "fr",
+    "category": "general",
+    "authorized_cutoff": "2025-06-30",
+    "expected_document_ids": [
+      "dz-24-03"
+    ],
+    "expected_article_ids": [
+      "dz-24-03:24"
+    ],
+    "relevance_annotations": {
+      "dz-24-03:24": 1
+    },
+    "answerability": "answerable",
+    "annotation_provenance": "Provisional mapping from official Gazette 58 of 2024 and 28 of 2025, or edition dates. Article keys identify a provision across editions. No independent reviewer."
+  },
+  {
+    "question_id": "held_out-028",
+    "query": "مراقبة العمليات غير العادية",
+    "language": "ar",
+    "category": "general",
+    "authorized_cutoff": "2025-06-30",
+    "expected_document_ids": [
+      "dz-24-03"
+    ],
+    "expected_article_ids": [
+      "dz-24-03:24"
+    ],
+    "relevance_annotations": {
+      "dz-24-03:24": 1
+    },
+    "answerability": "answerable",
+    "annotation_provenance": "Provisional mapping from official Gazette 58 of 2024 and 28 of 2025, or edition dates. Article keys identify a provision across editions. No independent reviewer."
+  },
+  {
+    "question_id": "held_out-029",
+    "query": "Article 24 du règlement n° 24-03",
+    "language": "fr",
+    "category": "exact",
+    "authorized_cutoff": "2025-06-30",
+    "expected_document_ids": [
+      "dz-24-03"
+    ],
+    "expected_article_ids": [
+      "dz-24-03:24"
+    ],
+    "relevance_annotations": {
+      "dz-24-03:24": 1
+    },
+    "answerability": "answerable",
+    "annotation_provenance": "Provisional mapping from official Gazette 58 of 2024 and 28 of 2025, or edition dates. Article keys identify a provision across editions. No independent reviewer."
+  },
+  {
+    "question_id": "held_out-030",
+    "query": "المادة 24 من النظام 24-03",
+    "language": "ar",
+    "category": "exact",
+    "authorized_cutoff": "2025-06-30",
+    "expected_document_ids": [
+      "dz-24-03"
+    ],
+    "expected_article_ids": [
+      "dz-24-03:24"
+    ],
+    "relevance_annotations": {
+      "dz-24-03:24": 1
+    },
+    "answerability": "answerable",
+    "annotation_provenance": "Provisional mapping from official Gazette 58 of 2024 and 28 of 2025, or edition dates. Article keys identify a provision across editions. No independent reviewer."
+  },
+  {
+    "question_id": "held_out-031",
+    "query": "Procédures écrites de déclaration",
+    "language": "fr",
+    "category": "general",
+    "authorized_cutoff": "2025-06-30",
+    "expected_document_ids": [
+      "dz-24-03"
+    ],
+    "expected_article_ids": [
+      "dz-24-03:26"
+    ],
+    "relevance_annotations": {
+      "dz-24-03:26": 1
+    },
+    "answerability": "answerable",
+    "annotation_provenance": "Provisional mapping from official Gazette 58 of 2024 and 28 of 2025, or edition dates. Article keys identify a provision across editions. No independent reviewer."
+  },
+  {
+    "question_id": "held_out-032",
+    "query": "إجراءات مكتوبة للإخطار",
+    "language": "ar",
+    "category": "general",
+    "authorized_cutoff": "2025-06-30",
+    "expected_document_ids": [
+      "dz-24-03"
+    ],
+    "expected_article_ids": [
+      "dz-24-03:26"
+    ],
+    "relevance_annotations": {
+      "dz-24-03:26": 1
+    },
+    "answerability": "answerable",
+    "annotation_provenance": "Provisional mapping from official Gazette 58 of 2024 and 28 of 2025, or edition dates. Article keys identify a provision across editions. No independent reviewer."
+  },
+  {
+    "question_id": "held_out-033",
+    "query": "Article 26 du règlement n° 24-03",
+    "language": "fr",
+    "category": "exact",
+    "authorized_cutoff": "2025-06-30",
+    "expected_document_ids": [
+      "dz-24-03"
+    ],
+    "expected_article_ids": [
+      "dz-24-03:26"
+    ],
+    "relevance_annotations": {
+      "dz-24-03:26": 1
+    },
+    "answerability": "answerable",
+    "annotation_provenance": "Provisional mapping from official Gazette 58 of 2024 and 28 of 2025, or edition dates. Article keys identify a provision across editions. No independent reviewer."
+  },
+  {
+    "question_id": "held_out-034",
+    "query": "المادة 26 من النظام 24-03",
+    "language": "ar",
+    "category": "exact",
+    "authorized_cutoff": "2025-06-30",
+    "expected_document_ids": [
+      "dz-24-03"
+    ],
+    "expected_article_ids": [
+      "dz-24-03:26"
+    ],
+    "relevance_annotations": {
+      "dz-24-03:26": 1
+    },
+    "answerability": "answerable",
+    "annotation_provenance": "Provisional mapping from official Gazette 58 of 2024 and 28 of 2025, or edition dates. Article keys identify a provision across editions. No independent reviewer."
+  },
+  {
+    "question_id": "held_out-035",
+    "query": "Destinataire des déclarations de soupçon",
+    "language": "fr",
+    "category": "general",
+    "authorized_cutoff": "2025-06-30",
+    "expected_document_ids": [
+      "dz-24-03"
+    ],
+    "expected_article_ids": [
+      "dz-24-03:27"
+    ],
+    "relevance_annotations": {
+      "dz-24-03:27": 1
+    },
+    "answerability": "answerable",
+    "annotation_provenance": "Provisional mapping from official Gazette 58 of 2024 and 28 of 2025, or edition dates. Article keys identify a provision across editions. No independent reviewer."
+  },
+  {
+    "question_id": "held_out-036",
+    "query": "الجهة المتلقية للإخطار بالشبهة",
+    "language": "ar",
+    "category": "general",
+    "authorized_cutoff": "2025-06-30",
+    "expected_document_ids": [
+      "dz-24-03"
+    ],
+    "expected_article_ids": [
+      "dz-24-03:27"
+    ],
+    "relevance_annotations": {
+      "dz-24-03:27": 1
+    },
+    "answerability": "answerable",
+    "annotation_provenance": "Provisional mapping from official Gazette 58 of 2024 and 28 of 2025, or edition dates. Article keys identify a provision across editions. No independent reviewer."
+  },
+  {
+    "question_id": "held_out-037",
+    "query": "Virements électroniques nationaux et transfrontaliers",
+    "language": "fr",
+    "category": "general",
+    "authorized_cutoff": "2025-06-30",
+    "expected_document_ids": [
+      "dz-24-03"
+    ],
+    "expected_article_ids": [
+      "dz-24-03:32"
+    ],
+    "relevance_annotations": {
+      "dz-24-03:32": 1
+    },
+    "answerability": "answerable",
+    "annotation_provenance": "Provisional mapping from official Gazette 58 of 2024 and 28 of 2025, or edition dates. Article keys identify a provision across editions. No independent reviewer."
+  },
+  {
+    "question_id": "held_out-038",
+    "query": "التحويلات الإلكترونية المحلية والعابرة للحدود",
+    "language": "ar",
+    "category": "general",
+    "authorized_cutoff": "2025-06-30",
+    "expected_document_ids": [
+      "dz-24-03"
+    ],
+    "expected_article_ids": [
+      "dz-24-03:32"
+    ],
+    "relevance_annotations": {
+      "dz-24-03:32": 1
+    },
+    "answerability": "answerable",
+    "annotation_provenance": "Provisional mapping from official Gazette 58 of 2024 and 28 of 2025, or edition dates. Article keys identify a provision across editions. No independent reviewer."
+  },
+  {
+    "question_id": "held_out-039",
+    "query": "Supervision par le conseil d’administration",
+    "language": "fr",
+    "category": "general",
+    "authorized_cutoff": "2025-06-30",
+    "expected_document_ids": [
+      "dz-24-03"
+    ],
+    "expected_article_ids": [
+      "dz-24-03:34"
+    ],
+    "relevance_annotations": {
+      "dz-24-03:34": 1
+    },
+    "answerability": "answerable",
+    "annotation_provenance": "Provisional mapping from official Gazette 58 of 2024 and 28 of 2025, or edition dates. Article keys identify a provision across editions. No independent reviewer."
+  },
+  {
+    "question_id": "held_out-040",
+    "query": "إشراف مجلس الإدارة",
+    "language": "ar",
+    "category": "general",
+    "authorized_cutoff": "2025-06-30",
+    "expected_document_ids": [
+      "dz-24-03"
+    ],
+    "expected_article_ids": [
+      "dz-24-03:34"
+    ],
+    "relevance_annotations": {
+      "dz-24-03:34": 1
+    },
+    "answerability": "answerable",
+    "annotation_provenance": "Provisional mapping from official Gazette 58 of 2024 and 28 of 2025, or edition dates. Article keys identify a provision across editions. No independent reviewer."
+  },
+  {
+    "question_id": "held_out-041",
+    "query": "Article 34 du règlement n° 24-03",
+    "language": "fr",
+    "category": "exact",
+    "authorized_cutoff": "2025-06-30",
+    "expected_document_ids": [
+      "dz-24-03"
+    ],
+    "expected_article_ids": [
+      "dz-24-03:34"
+    ],
+    "relevance_annotations": {
+      "dz-24-03:34": 1
+    },
+    "answerability": "answerable",
+    "annotation_provenance": "Provisional mapping from official Gazette 58 of 2024 and 28 of 2025, or edition dates. Article keys identify a provision across editions. No independent reviewer."
+  },
+  {
+    "question_id": "held_out-042",
+    "query": "المادة 34 من النظام 24-03",
+    "language": "ar",
+    "category": "exact",
+    "authorized_cutoff": "2025-06-30",
+    "expected_document_ids": [
+      "dz-24-03"
+    ],
+    "expected_article_ids": [
+      "dz-24-03:34"
+    ],
+    "relevance_annotations": {
+      "dz-24-03:34": 1
+    },
+    "answerability": "answerable",
+    "annotation_provenance": "Provisional mapping from official Gazette 58 of 2024 and 28 of 2025, or edition dates. Article keys identify a provision across editions. No independent reviewer."
+  },
+  {
+    "question_id": "held_out-043",
+    "query": "Rapport annuel à la commission bancaire",
+    "language": "fr",
+    "category": "general",
+    "authorized_cutoff": "2025-06-30",
+    "expected_document_ids": [
+      "dz-24-03"
+    ],
+    "expected_article_ids": [
+      "dz-24-03:39"
+    ],
+    "relevance_annotations": {
+      "dz-24-03:39": 1
+    },
+    "answerability": "answerable",
+    "annotation_provenance": "Provisional mapping from official Gazette 58 of 2024 and 28 of 2025, or edition dates. Article keys identify a provision across editions. No independent reviewer."
+  },
+  {
+    "question_id": "held_out-044",
+    "query": "التقرير السنوي للجنة المصرفية",
+    "language": "ar",
+    "category": "general",
+    "authorized_cutoff": "2025-06-30",
+    "expected_document_ids": [
+      "dz-24-03"
+    ],
+    "expected_article_ids": [
+      "dz-24-03:39"
+    ],
+    "relevance_annotations": {
+      "dz-24-03:39": 1
+    },
+    "answerability": "answerable",
+    "annotation_provenance": "Provisional mapping from official Gazette 58 of 2024 and 28 of 2025, or edition dates. Article keys identify a provision across editions. No independent reviewer."
+  },
+  {
+    "question_id": "held_out-045",
+    "query": "Article 39 du règlement n° 24-03",
+    "language": "fr",
+    "category": "exact",
+    "authorized_cutoff": "2025-06-30",
+    "expected_document_ids": [
+      "dz-24-03"
+    ],
+    "expected_article_ids": [
+      "dz-24-03:39"
+    ],
+    "relevance_annotations": {
+      "dz-24-03:39": 1
+    },
+    "answerability": "answerable",
+    "annotation_provenance": "Provisional mapping from official Gazette 58 of 2024 and 28 of 2025, or edition dates. Article keys identify a provision across editions. No independent reviewer."
+  },
+  {
+    "question_id": "held_out-046",
+    "query": "المادة 39 من النظام 24-03",
+    "language": "ar",
+    "category": "exact",
+    "authorized_cutoff": "2025-06-30",
+    "expected_document_ids": [
+      "dz-24-03"
+    ],
+    "expected_article_ids": [
+      "dz-24-03:39"
+    ],
+    "relevance_annotations": {
+      "dz-24-03:39": 1
+    },
+    "answerability": "answerable",
+    "annotation_provenance": "Provisional mapping from official Gazette 58 of 2024 and 28 of 2025, or edition dates. Article keys identify a provision across editions. No independent reviewer."
+  },
+  {
+    "question_id": "held_out-047",
+    "query": "Opérations impliquant des actifs virtuels",
+    "language": "fr",
+    "category": "general",
+    "authorized_cutoff": "2025-06-30",
+    "expected_document_ids": [
+      "dz-24-03"
+    ],
+    "expected_article_ids": [
+      "dz-24-03:48"
+    ],
+    "relevance_annotations": {
+      "dz-24-03:48": 1
+    },
+    "answerability": "answerable",
+    "annotation_provenance": "Provisional mapping from official Gazette 58 of 2024 and 28 of 2025, or edition dates. Article keys identify a provision across editions. No independent reviewer."
+  },
+  {
+    "question_id": "held_out-048",
+    "query": "عمليات تنطوي على أصول افتراضية",
+    "language": "ar",
+    "category": "general",
+    "authorized_cutoff": "2025-06-30",
+    "expected_document_ids": [
+      "dz-24-03"
+    ],
+    "expected_article_ids": [
+      "dz-24-03:48"
+    ],
+    "relevance_annotations": {
+      "dz-24-03:48": 1
+    },
+    "answerability": "answerable",
+    "annotation_provenance": "Provisional mapping from official Gazette 58 of 2024 and 28 of 2025, or edition dates. Article keys identify a provision across editions. No independent reviewer."
+  },
+  {
+    "question_id": "held_out-049",
+    "query": "Organisation de réception des réclamations",
+    "language": "fr",
+    "category": "general",
+    "authorized_cutoff": "2025-06-30",
+    "expected_document_ids": [
+      "dz-25-03"
+    ],
+    "expected_article_ids": [
+      "dz-25-03:17"
+    ],
+    "relevance_annotations": {
+      "dz-25-03:17": 1
+    },
+    "answerability": "answerable",
+    "annotation_provenance": "Provisional mapping from official Gazette 58 of 2024 and 28 of 2025, or edition dates. Article keys identify a provision across editions. No independent reviewer."
+  },
+  {
+    "question_id": "held_out-050",
+    "query": "Délai traitement réclamations",
+    "language": "fr",
+    "category": "general",
+    "authorized_cutoff": "2025-06-30",
+    "expected_document_ids": [
+      "dz-25-03"
+    ],
+    "expected_article_ids": [
+      "dz-25-03:19"
+    ],
+    "relevance_annotations": {
+      "dz-25-03:19": 1
+    },
+    "answerability": "answerable",
+    "annotation_provenance": "Provisional mapping from official Gazette 58 of 2024 and 28 of 2025, or edition dates. Article keys identify a provision across editions. No independent reviewer."
+  },
+  {
+    "question_id": "held_out-051",
+    "query": "Réponse écrite aux réclamations",
+    "language": "fr",
+    "category": "general",
+    "authorized_cutoff": "2025-06-30",
+    "expected_document_ids": [
+      "dz-25-03"
+    ],
+    "expected_article_ids": [
+      "dz-25-03:20"
+    ],
+    "relevance_annotations": {
+      "dz-25-03:20": 1
+    },
+    "answerability": "answerable",
+    "annotation_provenance": "Provisional mapping from official Gazette 58 of 2024 and 28 of 2025, or edition dates. Article keys identify a provision across editions. No independent reviewer."
+  },
+  {
+    "question_id": "held_out-052",
+    "query": "Reporting réclamations à la commission bancaire",
+    "language": "fr",
+    "category": "general",
+    "authorized_cutoff": "2025-06-30",
+    "expected_document_ids": [
+      "dz-25-03"
+    ],
+    "expected_article_ids": [
+      "dz-25-03:21"
+    ],
+    "relevance_annotations": {
+      "dz-25-03:21": 1
+    },
+    "answerability": "answerable",
+    "annotation_provenance": "Provisional mapping from official Gazette 58 of 2024 and 28 of 2025, or edition dates. Article keys identify a provision across editions. No independent reviewer."
+  },
+  {
+    "question_id": "held_out-053",
+    "query": "Article 1 règlement 25-14",
+    "language": "fr",
+    "category": "historical",
+    "authorized_cutoff": "2025-06-30",
+    "expected_document_ids": [],
+    "expected_article_ids": [],
+    "relevance_annotations": {},
+    "answerability": "insufficient",
+    "annotation_provenance": "Provisional mapping from official Gazette 58 of 2024 and 28 of 2025, or edition dates. Article keys identify a provision across editions. No independent reviewer."
+  },
+  {
+    "question_id": "held_out-054",
+    "query": "المادة ١ من التعليمة 04-2026",
+    "language": "ar",
+    "category": "historical",
+    "authorized_cutoff": "2025-06-30",
+    "expected_document_ids": [],
+    "expected_article_ids": [],
+    "relevance_annotations": {},
+    "answerability": "insufficient",
+    "annotation_provenance": "Provisional mapping from official Gazette 58 of 2024 and 28 of 2025, or edition dates. Article keys identify a provision across editions. No independent reviewer."
+  },
+  {
+    "question_id": "held_out-055",
+    "query": "Article 24 règlement 24-03",
+    "language": "fr",
+    "category": "historical",
+    "authorized_cutoff": "2024-08-22",
+    "expected_document_ids": [],
+    "expected_article_ids": [],
+    "relevance_annotations": {},
+    "answerability": "insufficient",
+    "annotation_provenance": "Provisional mapping from official Gazette 58 of 2024 and 28 of 2025, or edition dates. Article keys identify a provision across editions. No independent reviewer."
+  },
+  {
+    "question_id": "held_out-056",
+    "query": "Article 17 règlement 25-03",
+    "language": "fr",
+    "category": "historical",
+    "authorized_cutoff": "2025-05-07",
+    "expected_document_ids": [],
+    "expected_article_ids": [],
+    "relevance_annotations": {},
+    "answerability": "insufficient",
+    "annotation_provenance": "Provisional mapping from official Gazette 58 of 2024 and 28 of 2025, or edition dates. Article keys identify a provision across editions. No independent reviewer."
+  },
+  {
+    "question_id": "held_out-057",
+    "query": "Article 999 règlement 24-03",
+    "language": "fr",
+    "category": "unanswerable",
+    "authorized_cutoff": "2025-06-30",
+    "expected_document_ids": [],
+    "expected_article_ids": [],
+    "relevance_annotations": {},
+    "answerability": "insufficient",
+    "annotation_provenance": "Provisional mapping from official Gazette 58 of 2024 and 28 of 2025, or edition dates. Article keys identify a provision across editions. No independent reviewer."
+  },
+  {
+    "question_id": "held_out-058",
+    "query": "Article 1 du règlement 24-03",
+    "language": "fr",
+    "category": "historical",
+    "authorized_cutoff": "2025-09-24",
+    "expected_document_ids": [
+      "dz-24-03"
+    ],
+    "expected_article_ids": [
+      "dz-24-03:1"
+    ],
+    "relevance_annotations": {
+      "dz-24-03:1": 1
+    },
+    "answerability": "answerable",
+    "annotation_provenance": "Provisional mapping from official Gazette 58 of 2024 and 28 of 2025, or edition dates. Article keys identify a provision across editions. No independent reviewer."
+  },
+  {
+    "question_id": "held_out-059",
+    "query": "Article 22 du règlement 24-03",
+    "language": "fr",
+    "category": "historical",
+    "authorized_cutoff": "2025-10-14",
+    "expected_document_ids": [
+      "dz-24-03"
+    ],
+    "expected_article_ids": [
+      "dz-24-03:22"
+    ],
+    "relevance_annotations": {
+      "dz-24-03:22": 1
+    },
+    "answerability": "answerable",
+    "annotation_provenance": "Provisional mapping from official Gazette 58 of 2024 and 28 of 2025, or edition dates. Article keys identify a provision across editions. No independent reviewer."
+  },
+  {
+    "question_id": "held_out-060",
+    "query": "Article 23 du règlement 24-03",
+    "language": "fr",
+    "category": "historical",
+    "authorized_cutoff": "2025-06-30",
+    "expected_document_ids": [
+      "dz-24-03"
+    ],
+    "expected_article_ids": [
+      "dz-24-03:23"
+    ],
+    "relevance_annotations": {
+      "dz-24-03:23": 1
+    },
+    "answerability": "answerable",
+    "annotation_provenance": "Provisional mapping from official Gazette 58 of 2024 and 28 of 2025, or edition dates. Article keys identify a provision across editions. No independent reviewer."
+  }
+]

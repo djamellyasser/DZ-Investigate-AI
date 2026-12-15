@@ -1,0 +1,22 @@
+random_seed: 42
+as_of_date: 2025-06-30
+kyc:
+  generate_historical_versions: true
+  historical_fraction: 0.35
+  status_weights: {verified: 72, pending: 8, incomplete: 8, expired: 7, requires_update: 5}
+documents:
+  target_records: 4000
+  generate_pdf_samples: true
+  pdf_sample_count: 75
+  status_weights: {available: 15, missing: 9, expired: 6, pending_verification: 15, verified: 52, inconsistent: 3}
+complaints:
+  target_records: 250
+financial_profiles:
+  generate_monthly_snapshots: true
+evaluation:
+  preserve_existing_cases: true
+  enrich_existing_cases: true
+privacy:
+  fictional_identities_only: true
+  watermark_all_documents: true
+  isolate_evaluation_labels: true
