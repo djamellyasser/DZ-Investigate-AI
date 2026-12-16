@@ -223,6 +223,15 @@ docker compose up --build
 
 4. Open [http://localhost:5173](http://localhost:5173), then sign in as `analyst` or `admin` with the password configured for that account. FastAPI's Swagger interface is at [http://localhost:8000/docs](http://localhost:8000/docs).
 
+#### Demo sign-in accounts
+
+| Username | Password |
+| --- | --- |
+| `analyst` | Value of `DZ_DEMO_ANALYST_PASSWORD` in your private `.env` file |
+| `admin` | Value of `DZ_DEMO_ADMIN_PASSWORD` in your private `.env` file |
+
+These passwords are chosen when you configure the local demo; they are not shared defaults. Keep them out of this README and source control. For a deployed live demo, share the analyst password separately through a private channel.
+
 Compose starts PostgreSQL, applies migrations, bootstraps the portal, and serves the frontend and backend. The database is kept in a Docker volume. Stop the services with `docker compose down`; this retains that volume. For the WSL hackathon tunnel walkthrough, read [DEMO.md](DEMO.md).
 
 ### Configuration notes
