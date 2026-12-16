@@ -1,14 +1,32 @@
-# DZ-Investigate AI
+<div align="center">
 
-> **An AI copilot for financial crime investigations in Algeria.**
+# 🇩🇿 DZ-Investigate AI
+
+### 🛡️ AI-powered investigation support for Algerian banking teams
+
+<p><strong>Turn synthetic monitoring alerts into structured, evidence-backed investigations.</strong></p>
+
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Open%20App-8B1238?style=for-the-badge&logo=vercel&logoColor=white)](https://frontend-pied-three-95.vercel.app/)
+![AIpreneur Hackathon](https://img.shields.io/badge/AIpreneur-Hackathon-F4A62A?style=for-the-badge)
+[![Human Review](https://img.shields.io/badge/Human-Review%20Required-176B5B?style=for-the-badge)](#human-review-privacy-and-limitations)
+
+<br />
+
+**React · FastAPI · PostgreSQL · LangGraph · Groq**
+
+</div>
+
+---
 
 DZ-Investigate AI is a decision-support platform for banking analysts who review fraud and anti-money laundering and counter-financing of terrorism (AML/CFT) alerts. It brings alerts, customer and transaction context, evidence, regulatory research, investigation activity, and report review into one workspace.
 
 The platform is designed to help analysts organize an investigation and prepare a reviewable report. AI output is a draft: analysts verify evidence and make the final decisions. The demonstration uses fictional, synthetic banking data.
 
-Built for the **AIpreneur Hackathon** by **Guerroudji Djmale Eddin Yasser** and **Nasri Mohamed Amine**, members of the **AI & Robotics Club, University of Saïda**.
+🎓 Built for the **AIpreneur Hackathon** by **Guerroudji Djmale Eddin Yasser** and **Nasri Mohamed Amine**, members of the **AI & Robotics Club, University of Saïda**.
 
-## Prototype
+> **🚀 Try the live demo:** [frontend-pied-three-95.vercel.app](https://frontend-pied-three-95.vercel.app/)
+
+## Prototype preview
 
 <p align="center">
   <img src="image/Screenshot%202026-12-16%20051243.png" alt="Investigation desk dashboard with alert metrics and transaction activity" width="100%" />
@@ -110,6 +128,54 @@ Groq is the configured language-model provider for supported generation tasks; a
 ### Main request flow
 
 The browser sends authenticated requests to FastAPI. The API checks the session and case scope, calls the relevant service or approved tool, and reads or writes permitted records in PostgreSQL. Where an investigation run uses a model, LangGraph coordinates the requested steps and persists progress. The UI presents the resulting evidence and draft for analyst review.
+
+## Multi-agent investigation architecture
+
+The investigation workflow is a **supervisor-led graph of focused agents**, implemented with LangGraph. It is not a collection of unrestricted agents that can freely call one another or access arbitrary data. The workflow selects fixed specialist branches, and all evidence access goes through the same case-scoped tool registry.
+
+```mermaid
+flowchart TD
+    Start([Investigation starts]) --> Supervisor[Supervisor Agent<br/>load alert and plan branches]
+    Supervisor -->|parallel fan-out| Customer[Customer Intelligence Agent]
+    Supervisor -->|parallel fan-out| Transaction[Transaction Intelligence Agent]
+    Supervisor -->|parallel fan-out| Compliance[Compliance Agent]
+    Customer --> Verify[Evidence and Counter-Hypothesis Agent<br/>verify claims and assess alternatives]
+    Transaction --> Verify
+    Compliance --> Verify
+    Verify --> Decision{Follow-up research needed<br/>and budget remains?}
+    Decision -->|Yes: bounded rounds| Research[Update research plan]
+    Research --> Customer
+    Research --> Transaction
+    Research --> Compliance
+    Decision -->|No| Writer[Report Writer Agent<br/>assemble a reviewable draft]
+    Writer --> Pause{{Pause for authorized human review}}
+    Pause --> End([Resume after analyst disposition])
+```
+
+### Agent roles
+
+| Agent | Responsibility |
+| --- | --- |
+| **Supervisor Agent** | Loads the authorized alert, uses its monitoring rule to select relevant investigation branches, and identifies initial information gaps. Rule-specific baseline branches are retained even when model planning is unavailable. |
+| **Customer Intelligence Agent** | Retrieves scoped customer profile, KYC documents, and complaint context; proposes relevant facts and records documentation gaps. |
+| **Transaction Intelligence Agent** | Calculates transaction statistics, retrieves relevant movements, compares observation and baseline periods, and inspects the bounded transaction graph. Graph connectivity is context, not proof of fraud. |
+| **Compliance Agent** | Searches the regulatory corpus for relevant passages and creates citation candidates. It does not decide legal applicability. |
+| **Evidence and Counter-Hypothesis Agent** | Replays candidate claims through the evidence verification tool, rejects unsupported claims, considers plausible legitimate explanations, and identifies missing information or follow-up branches. |
+| **Report Writer Agent** | Orders verified evidence for the report and identifies uncertainties and missing information. It selects evidence references rather than inventing factual conclusions. |
+
+The report may also pass through report localization when another supported report language is requested. Localization preserves the report structure and source evidence rather than changing the underlying verification results.
+
+### Execution and trust boundaries
+
+1. **Plan:** The supervisor reads the alert through the scoped toolkit and chooses baseline branches using the alert rule. Model planning may add branches, but cannot remove the rule-required branches.
+2. **Gather:** Selected customer, transaction, and compliance branches run concurrently where applicable. Each branch has fixed tool routing and returns typed candidate facts, context, limitations, and gaps.
+3. **Verify:** Candidate claims are independently checked against source records. Only verified facts are available to the report, and source references and historical availability are retained.
+4. **Research again when useful:** The evidence assessment can request specialist follow-up. The graph allows bounded research rounds under configured model, tool, time, and iteration budgets. If the budget or round limit is reached, the workflow proceeds with recorded gaps and limitations.
+5. **Draft and pause:** The report writer assembles verified facts, alternative explanations, uncertainties, and missing information. The graph then pauses at a checkpoint until the authenticated service authorizes a human review disposition.
+
+The execution context binds the run to the alert, identity, historical cutoff, permitted capabilities, and limits. Tool calls validate that scope and use read-only transactions for evidence retrieval; controlled draft persistence is separately permissioned. LangGraph checkpoints and persisted events support observing and recovering runs. When a model call is unavailable, defined fallback behavior can preserve rule-based planning and evidence processing, with the limitation recorded in the run.
+
+For graph implementation, execution budgets, recovery, and validation details, see [Phases 7–9 validation](docs/phases-7-9-validation.md), [investigation toolkit architecture](docs/investigation-toolkit-architecture.md), and [current V2 status](IMPLEMENTATION_STATUS.md).
 
 ## Data and AI
 
